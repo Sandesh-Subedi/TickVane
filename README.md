@@ -76,6 +76,7 @@ dotnet run --project src/Services/MarketIntel.Gateway   # uses appsettings.Devel
 - [Threat model and security controls](docs/SECURITY.md)
 - [Architecture Decision Records](docs/adr/)
 - [Deployment, releases and rollback](docs/DEPLOYMENT.md)
+- [Runbooks](docs/runbooks/) and [load tests](loadtest/)
 - [Production readiness and launch checklist](docs/PRODUCTION_READINESS.md)
 
 ## License

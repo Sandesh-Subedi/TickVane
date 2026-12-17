@@ -143,6 +143,34 @@ resource "aws_msk_scram_secret_association" "this" {
   depends_on      = [aws_secretsmanager_secret_version.scram]
 }
 
+variable "alerts_topic_arn" {
+  type    = string
+  default = ""
+}
+
+# Consumer lag on the aggregator group: the earliest signal that candles are falling behind.
+resource "aws_cloudwatch_metric_alarm" "aggregation_lag" {
+  count               = var.alerts_topic_arn == "" ? 0 : 1
+  alarm_name          = "${var.name}-aggregation-consumer-lag"
+  alarm_description   = "Aggregator is behind on md.trades.v1. Runbook: docs/runbooks/consumer-lag.md"
+  namespace           = "AWS/Kafka"
+  metric_name         = "MaxOffsetLag"
+  statistic           = "Maximum"
+  period              = 60
+  evaluation_periods  = 5
+  threshold           = 50000
+  comparison_operator = "GreaterThanThreshold"
+  treat_missing_data  = "notBreaching"
+  dimensions          = {
+    "Cluster Name"   = aws_msk_cluster.this.cluster_name
+    "Consumer Group" = "aggregation-1m"
+    "Topic" = "md.trades.v1"
+  }
+  alarm_actions = [var.alerts_topic_arn]
+  ok_actions    = [var.alerts_topic_arn]
+  tags          = var.tags
+}
+
 output "bootstrap_brokers_sasl_scram" { value = aws_msk_cluster.this.bootstrap_brokers_sasl_scram }
 output "scram_secret_arn" { value = aws_secretsmanager_secret.scram.arn }
 output "kms_key_arn" { value = aws_kms_key.msk.arn }

@@ -1,0 +1,95 @@
+# Prometheus alerting rules (loaded into Amazon Managed Prometheus by Terraform).
+# Metric names are the OpenTelemetry instruments from MarketIntel.Infrastructure.Telemetry after
+# Prometheus translation (dots -> underscores, unit and _total suffixes).
+groups:
+  - name: slo-api-availability
+    rules:
+      - record: gateway:http_requests:rate5m
+        expr: sum(rate(http_server_request_duration_seconds_count{service_name="marketintel-gateway"}[5m]))
+      - record: gateway:http_errors:rate5m
+        expr: sum(rate(http_server_request_duration_seconds_count{service_name="marketintel-gateway",http_response_status_code=~"5.."}[5m]))
+      - record: gateway:http_requests:rate1h
+        expr: sum(rate(http_server_request_duration_seconds_count{service_name="marketintel-gateway"}[1h]))
+      - record: gateway:http_errors:rate1h
+        expr: sum(rate(http_server_request_duration_seconds_count{service_name="marketintel-gateway",http_response_status_code=~"5.."}[1h]))
+      # 99.9% SLO => 0.1% error budget. Multi-window burn rate (Google SRE workbook): page at 14.4x.
+      - alert: ApiErrorBudgetFastBurn
+        expr: |
+          (gateway:http_errors:rate5m / gateway:http_requests:rate5m) > (14.4 * 0.001)
+          and
+          (gateway:http_errors:rate1h / gateway:http_requests:rate1h) > (14.4 * 0.001)
+        for: 2m
+        labels: { severity: page }
+        annotations:
+          summary: API is burning its monthly error budget ~14x too fast
+          runbook: docs/runbooks/incident-response.md
+
+  - name: pipeline
+    rules:
+      - alert: CandleFreshnessSloBreached
+        expr: |
+          histogram_quantile(0.99, sum by (le) (rate(marketintel_pipeline_latency_milliseconds_bucket{stage="candle"}[10m]))) > 4000
+        for: 10m
+        labels: { severity: page }
+        annotations:
+          summary: p99 time from minute close to candle persisted is above 4s (2s lateness + 1s SLO + slack)
+          runbook: docs/runbooks/consumer-lag.md
+
+      - alert: NoTicksIngested
+        # US regular session only (14:30-21:00 UTC, Mon-Fri). Holidays will false-positive: silence them.
+        expr: |
+          sum(rate(marketintel_ticks_ingested_total[5m])) == 0
+          and on() (hour() >= 15 and hour() < 21) and on() (day_of_week() >= 1 and day_of_week() <= 5)
+        for: 5m
+        labels: { severity: page }
+        annotations:
+          summary: No trades ingested for 5 minutes during market hours
+          runbook: docs/runbooks/vendor-outage.md
+
+      - alert: SourceReconnectStorm
+        expr: sum(increase(marketintel_source_reconnects_total[10m])) > 10
+        labels: { severity: ticket }
+        annotations:
+          summary: Market data source reconnected more than 10 times in 10 minutes
+          runbook: docs/runbooks/vendor-outage.md
+
+      - alert: LateTicksHigh
+        expr: |
+          sum(rate(marketintel_ticks_late_total[15m])) / clamp_min(sum(rate(marketintel_ticks_ingested_total[15m])), 1) > 0.01
+        for: 15m
+        labels: { severity: ticket }
+        annotations:
+          summary: More than 1% of ticks arrive after their window closed (consider raising AllowedLateness)
+
+      - alert: KafkaProduceErrors
+        expr: sum(increase(marketintel_kafka_produce_errors_total[5m])) > 0
+        labels: { severity: page }
+        annotations:
+          summary: Producers are failing to write to Kafka (possible data loss upstream)
+          runbook: docs/runbooks/consumer-lag.md
+
+      - alert: DeadLetterGrowth
+        expr: sum(increase(marketintel_messages_dead_lettered_total[15m])) > 0
+        labels: { severity: ticket }
+        annotations:
+          summary: Messages are being dead-lettered
+          runbook: docs/runbooks/dlq-growth.md
+
+      - alert: DbWriteSlow
+        expr: |
+          histogram_quantile(0.99, sum by (le) (rate(marketintel_db_write_duration_milliseconds_bucket[10m]))) > 500
+        for: 10m
+        labels: { severity: ticket }
+        annotations:
+          summary: p99 candle flush to TimescaleDB above 500 ms
+          runbook: docs/runbooks/db-failover.md
+
+  - name: capacity
+    rules:
+      - alert: GatewayConnectionsNearCapacity
+        # Set per-pod capacity from load tests (loadtest/README.md); 20k is the starting assumption.
+        expr: max(marketintel_signalr_connections) > 16000
+        for: 10m
+        labels: { severity: ticket }
+        annotations:
+          summary: A gateway pod holds >80% of its tested WebSocket capacity; check HPA limits

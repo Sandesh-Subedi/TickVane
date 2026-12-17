@@ -28,6 +28,10 @@ variable "eks_public_endpoint_cidrs" {
   type    = list(string)
   default = []
 }
+variable "alert_email" {
+  type    = string
+  default = ""
+}
 variable "sizing" {
   type = object({
     single_nat_gateway  = bool
@@ -73,8 +77,16 @@ module "eks" {
   tags                  = local.tags
 }
 
+module "observability" {
+  source      = "../observability"
+  name        = local.name
+  alert_email = var.alert_email
+  tags        = local.tags
+}
+
 module "msk" {
   source                    = "../msk"
+  alerts_topic_arn          = module.observability.alerts_topic_arn
   name                      = local.name
   vpc_id                    = module.network.vpc_id
   subnet_ids                = module.network.private_subnet_ids
@@ -154,13 +166,14 @@ module "github_oidc" {
 data "aws_caller_identity" "current" {}
 
 module "addons" {
-  source               = "../addons"
-  cluster_name         = module.eks.cluster_name
-  vpc_id               = module.network.vpc_id
-  region               = var.region
-  secret_arns          = module.secrets.secret_arns
-  secrets_kms_key_arns = [module.secrets.kms_key_arn, module.msk.kms_key_arn]
-  tags                 = local.tags
+  source                      = "../addons"
+  cluster_name                = module.eks.cluster_name
+  vpc_id                      = module.network.vpc_id
+  region                      = var.region
+  secret_arns                 = module.secrets.secret_arns
+  secrets_kms_key_arns        = [module.secrets.kms_key_arn, module.msk.kms_key_arn]
+  prometheus_remote_write_url = module.observability.remote_write_url
+  tags                        = local.tags
 }
 
 # ---------------- Outputs consumed by CI/CD (GitHub environment variables) ----------------

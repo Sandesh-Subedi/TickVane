@@ -25,3 +25,8 @@ variable "eks_public_endpoint_cidrs" {
   type    = list(string)
   default = []
 }
+variable "alert_email" {
+  type        = string
+  default     = ""
+  description = "Where alerts are emailed (confirm the SNS subscription email after apply)."
+}

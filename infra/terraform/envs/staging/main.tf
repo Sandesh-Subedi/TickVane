@@ -52,6 +52,7 @@ module "stack" {
   app_certificate_arn         = var.app_certificate_arn
   admin_role_arns             = var.admin_role_arns
   eks_public_endpoint_cidrs   = var.eks_public_endpoint_cidrs
+  alert_email                 = var.alert_email
   sizing                      = local.sizing
 }
 
