@@ -7,6 +7,10 @@ updates:
       opentelemetry: { patterns: ["OpenTelemetry*"] }
       microsoft: { patterns: ["Microsoft.*"] }
       testing: { patterns: ["xunit*", "Testcontainers*", "coverlet*", "NSubstitute", "Microsoft.NET.Test.Sdk"] }
+    ignore:
+      # Runner 4.x requires xUnit v3 4.x; re-enable after migrating the test projects to xunit.v3.
+      - dependency-name: xunit.runner.visualstudio
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: npm
     directory: /web
     schedule: { interval: weekly }

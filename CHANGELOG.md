@@ -5,6 +5,14 @@ All notable changes are recorded here, newest first. Each entry is one feature b
 
 ## [Unreleased]
 
+### Dependencies (Dependabot PRs #1–#7, #9 and follow-ups)
+- GitHub Actions: setup-node 7, upload-artifact 7, trivy-action 0.36, setup-buildx 4, gitleaks 3.
+- Web: TypeScript 7 (native compiler; verified typecheck/tests/build), @types/node 26, SignalR 11 (#8).
+- .NET: Confluent.Kafka 2.16, Npgsql 11, OpenTelemetry 1.21/1.22, ASP.NET Core 10.0.16 servicing patches,
+  Test SDK 18, coverlet 10, Testcontainers 4.17.
+- **Held** xunit.runner.visualstudio at 3.1.5 (4.x needs xUnit v3); Dependabot ignores its major updates until migration.
+- **Removed** unused Testcontainers.Kafka and stale generated lock files.
+
 ### Rename: Market Intelligence Platform → TickVane (`chore/rename-tickvane`)
 - **Changed** product name, solution (`TickVane.sln`), all .NET projects/namespaces (`TickVane.*`), telemetry
   names (`tickvane.*` metrics, `tickvane-*` service names), container images (`tickvane/*`), Kubernetes namespace,
