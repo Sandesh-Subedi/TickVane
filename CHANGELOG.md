@@ -5,6 +5,14 @@ All notable changes are recorded here, newest first. Each entry is one feature b
 
 ## [Unreleased]
 
+### Dashboard on GitHub Pages (`feat/github-pages`)
+- **Added** `.github/workflows/pages.yml`: builds and publishes the dashboard to
+  https://sandesh-subedi.github.io/TickVane/ (free for public repos), pointing at the backend on
+  https://tickvane.duckdns.org (API, live stream, Keycloak sign-in).
+- **Added** build-time Content-Security-Policy meta tag (GitHub Pages cannot send headers);
+  `VITE_BASE_PATH` support; OIDC redirect URIs respect the base path.
+- **Changed** Keycloak realm and gateway CORS allow the GitHub Pages origin alongside the server's own origin.
+
 ### Free hosting, one-command setup, CI fully green (`fix/compile`)
 - **Added** `deploy/free/`: $0 production on a single Oracle Cloud Always Free ARM server: Caddy (automatic
   Let's Encrypt HTTPS, single origin), Keycloak (self-hosted sign-in, PKCE, audience mapper), private-network-only

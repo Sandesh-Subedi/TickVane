@@ -24,11 +24,17 @@
       "implicitFlowEnabled": false,
       "directAccessGrantsEnabled": false,
       "serviceAccountsEnabled": false,
-      "redirectUris": ["${TICKVANE_ORIGIN}/*"],
-      "webOrigins": ["${TICKVANE_ORIGIN}"],
+      "redirectUris": [
+        "${TICKVANE_ORIGIN}/*",
+        "${PAGES_ORIGIN}/TickVane/*"
+      ],
+      "webOrigins": [
+        "${TICKVANE_ORIGIN}",
+        "${PAGES_ORIGIN}"
+      ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "${TICKVANE_ORIGIN}/*"
+        "post.logout.redirect.uris": "${TICKVANE_ORIGIN}/*##${PAGES_ORIGIN}/TickVane/*"
       },
       "protocolMappers": [
         {
