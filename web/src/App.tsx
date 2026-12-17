@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { fetchSymbols } from './api/client';
 import { CandleChart } from './components/CandleChart';
+import { INTERVALS, type IntervalCode } from './lib/candles';
 import type { ConnectionState } from './lib/types';
 import { marketStream } from './realtime/marketStream';
 
@@ -14,6 +15,7 @@ const STATE_LABEL: Record<ConnectionState, string> = {
 export function App() {
   const [symbols, setSymbols] = useState<string[]>([]);
   const [selected, setSelected] = useState<string>('AAPL');
+  const [interval, setTimeframe] = useState<IntervalCode>('1m');
   const [state, setState] = useState<ConnectionState>('connecting');
   const [quote, setQuote] = useState<{ price: number; change: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -29,7 +31,7 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => setQuote(null), [selected]);
+  useEffect(() => setQuote(null), [selected, interval]);
 
   const up = (quote?.change ?? 0) >= 0;
 
@@ -53,7 +55,18 @@ export function App() {
       <main className="panel">
         <div className="panel-head">
           <h1>{selected}</h1>
-          <span className="interval">1m</span>
+          <div className="intervals" role="group" aria-label="Timeframe">
+            {INTERVALS.map((i) => (
+              <button
+                key={i.code}
+                className={i.code === interval ? 'iv active' : 'iv'}
+                aria-pressed={i.code === interval}
+                onClick={() => setTimeframe(i.code)}
+              >
+                {i.code}
+              </button>
+            ))}
+          </div>
           {quote && (
             <span className={up ? 'price up' : 'price down'}>
               {quote.price.toFixed(2)}
@@ -62,7 +75,7 @@ export function App() {
           )}
         </div>
         {error && <div className="error" role="alert">{error}</div>}
-        <CandleChart key={selected} symbol={selected} onLastPrice={(price, change) => setQuote({ price, change })} />
+        <CandleChart key={`${selected}-${interval}`} symbol={selected} interval={interval} onLastPrice={(price, change) => setQuote({ price, change })} />
       </main>
 
       <footer className="foot">

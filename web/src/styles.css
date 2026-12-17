@@ -48,7 +48,11 @@ body { margin: 0; }
 }
 .panel-head { display: flex; align-items: baseline; gap: 10px; padding: 0 4px 8px; }
 .panel-head h1 { font-size: 20px; margin: 0; }
-.interval { font-size: 12px; color: var(--muted); border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; }
+.intervals { display: inline-flex; gap: 2px; border: 1px solid var(--border); border-radius: 6px; padding: 2px; }
+.iv { background: transparent; color: var(--muted); border: 0; border-radius: 4px; padding: 2px 8px; font: inherit; font-size: 12px; cursor: pointer; }
+.iv:hover { color: var(--text); }
+.iv.active { background: var(--border); color: var(--text); }
+.iv:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .price { margin-left: auto; font-variant-numeric: tabular-nums; font-size: 20px; font-weight: 600; }
 .price small { font-size: 13px; margin-left: 8px; }
 .price.up { color: var(--up); }
