@@ -38,7 +38,7 @@ export function App() {
   return (
     <div className="shell">
       <header className="topbar">
-        <div className="brand"><span className="brand-mark" aria-hidden>▲</span> Market Intelligence</div>
+        <div className="brand"><span className="brand-mark" aria-hidden>▲</span> TickVane</div>
         <span className={`status status-${state}`} role="status" aria-live="polite">
           <span className="dot" aria-hidden /> {STATE_LABEL[state]}
         </span>

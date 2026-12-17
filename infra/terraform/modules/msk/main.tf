@@ -134,7 +134,7 @@ resource "aws_secretsmanager_secret" "scram" {
 
 resource "aws_secretsmanager_secret_version" "scram" {
   secret_id     = aws_secretsmanager_secret.scram.id
-  secret_string = jsonencode({ username = "marketintel", password = random_password.scram.result })
+  secret_string = jsonencode({ username = "tickvane", password = random_password.scram.result })
 }
 
 resource "aws_msk_scram_secret_association" "this" {

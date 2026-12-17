@@ -3,7 +3,7 @@
 
 variable "repositories" {
   type    = list(string)
-  default = ["marketintel/ingestion", "marketintel/aggregation", "marketintel/gateway"]
+  default = ["tickvane/ingestion", "tickvane/aggregation", "tickvane/gateway"]
 }
 variable "tags" {
   type    = map(string)

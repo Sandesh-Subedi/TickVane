@@ -1,4 +1,6 @@
-# Market Intelligence Platform
+# TickVane
+
+> Which way is the market moving, right now.
 
 Real-time equity market data platform. It ingests live trades, builds 1-minute OHLCV candles as a stream in memory, stores them in TimescaleDB, and pushes them to a React dashboard over WebSockets.
 
@@ -41,12 +43,12 @@ Never commit `.env`. It is git-ignored, and CI runs a secret scanner.
 
 | Path | What it is |
 |---|---|
-| `src/BuildingBlocks/MarketIntel.Domain` | Pure aggregation logic (candles, watermarks, offsets). No dependencies. |
-| `src/BuildingBlocks/MarketIntel.Contracts` | Versioned Kafka message contracts (source-generated JSON). |
-| `src/BuildingBlocks/MarketIntel.Infrastructure` | Shared defaults: Kafka clients, OpenTelemetry, health checks, logging. |
-| `src/Services/MarketIntel.Ingestion` | Vendor feed → Kafka. Pluggable `ITickSource` (Alpaca, Synthetic). |
-| `src/Services/MarketIntel.Aggregation` | Kafka → 1m candles → TimescaleDB + Kafka. Effectively-once. |
-| `src/Services/MarketIntel.Gateway` | Authenticated REST history + SignalR real-time hub. |
+| `src/BuildingBlocks/TickVane.Domain` | Pure aggregation logic (candles, watermarks, offsets). No dependencies. |
+| `src/BuildingBlocks/TickVane.Contracts` | Versioned Kafka message contracts (source-generated JSON). |
+| `src/BuildingBlocks/TickVane.Infrastructure` | Shared defaults: Kafka clients, OpenTelemetry, health checks, logging. |
+| `src/Services/TickVane.Ingestion` | Vendor feed → Kafka. Pluggable `ITickSource` (Alpaca, Synthetic). |
+| `src/Services/TickVane.Aggregation` | Kafka → 1m candles → TimescaleDB + Kafka. Effectively-once. |
+| `src/Services/TickVane.Gateway` | Authenticated REST history + SignalR real-time hub. |
 | `web/` | React + TypeScript dashboard. |
 | `db/migrations` | Flyway SQL migrations (hypertable, compression, continuous aggregates, roles). |
 | `infra/terraform` | AWS infrastructure as code: VPC, EKS, MSK, Timescale Cloud, Cognito, CloudFront/WAF, ECR, keyless CI role. |
@@ -57,9 +59,9 @@ Never commit `.env`. It is git-ignored, and CI runs a secret scanner.
 ## Development
 
 ```bash
-dotnet build MarketIntel.sln
-dotnet test MarketIntel.sln --filter "Category!=Integration"   # fast unit tests
-dotnet test tests/MarketIntel.IntegrationTests                  # needs Docker
+dotnet build TickVane.sln
+dotnet test TickVane.sln --filter "Category!=Integration"   # fast unit tests
+dotnet test tests/TickVane.IntegrationTests                  # needs Docker
 cd web && npm ci && npm run dev && npm test
 ```
 
@@ -67,7 +69,7 @@ Run the infrastructure in Docker and a service from your IDE:
 
 ```bash
 docker compose up kafka kafka-init timescaledb db-migrate
-dotnet run --project src/Services/MarketIntel.Gateway   # uses appsettings.Development.json
+dotnet run --project src/Services/TickVane.Gateway   # uses appsettings.Development.json
 ```
 
 ## Documentation

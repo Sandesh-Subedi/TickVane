@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Pure domain. ZERO package references by design: the aggregation logic is the core IP,
+    so it must be testable in isolation and free of Kafka/Postgres concerns.
+  -->
+  <PropertyGroup>
+    <RootNamespace>TickVane.Domain</RootNamespace>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="TickVane.Domain.Tests" />
+  </ItemGroup>
+</Project>

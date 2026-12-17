@@ -22,8 +22,8 @@
     <NuGetAuditMode>all</NuGetAuditMode>
     <NuGetAuditLevel>moderate</NuGetAuditLevel>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
-    <Company>Market Intelligence Platform</Company>
-    <Product>MarketIntel</Product>
+    <Company>TickVane</Company>
+    <Product>TickVane</Product>
   </PropertyGroup>
 
   <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('Tests'))">

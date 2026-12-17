@@ -6,7 +6,7 @@ Messages land there when the aggregator can't deserialize them (poison messages)
 
 1. Look at a sample:
    ```bash
-   kubectl -n marketintel run kcat --rm -it --image=edenhill/kcat:1.7.1 -- \
+   kubectl -n tickvane run kcat --rm -it --image=edenhill/kcat:1.7.1 -- \
      -b $KAFKA_BOOTSTRAP -X security.protocol=SASL_SSL -X sasl.mechanisms=SCRAM-SHA-512 \
      -X sasl.username=... -X sasl.password=... -t md.dlq.v1 -C -c 5 -f '%h %s\n'
    ```

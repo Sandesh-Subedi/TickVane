@@ -25,7 +25,7 @@ envs/staging, envs/prod   Thin roots with backend, providers and sizing
    `export TIMESCALE_PROJECT_ID=... TIMESCALE_ACCESS_KEY=... TIMESCALE_SECRET_KEY=...`
 4. **Bootstrap state:**
    ```bash
-   cd bootstrap && terraform init && terraform apply -var="account_alias=marketintel-staging"
+   cd bootstrap && terraform init && terraform apply -var="account_alias=tickvane-staging"
    ```
 5. **Apply the environment:**
    ```bash
@@ -36,7 +36,7 @@ envs/staging, envs/prod   Thin roots with backend, providers and sizing
    ```
 6. **Put the Alpaca key in Secrets Manager.** It never goes through Terraform:
    ```bash
-   aws secretsmanager put-secret-value --secret-id marketintel/staging/alpaca \
+   aws secretsmanager put-secret-value --secret-id tickvane/staging/alpaca \
      --secret-string '{"key_id":"...","secret_key":"..."}'
    ```
 7. **DNS:** point `app.<domain>` (CNAME/alias) at the `cloudfront_domain` output, and `api.<domain>` at the ALB created by the gateway Ingress after the first deploy.

@@ -48,9 +48,9 @@ variable "sizing" {
 }
 
 locals {
-  name = "marketintel-${var.env}"
+  name = "tickvane-${var.env}"
   tags = {
-    Project     = "marketintel"
+    Project     = "tickvane"
     Environment = var.env
     ManagedBy   = "terraform"
     Repository  = var.github_repository
@@ -136,7 +136,7 @@ module "edge" {
 
 module "secrets" {
   source                   = "../secrets"
-  prefix                   = "marketintel/${var.env}"
+  prefix                   = "tickvane/${var.env}"
   writer_connection_string = module.timescale.writer_connection_string
   reader_connection_string = module.timescale.reader_connection_string
   flyway                   = {

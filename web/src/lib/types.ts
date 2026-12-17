@@ -1,4 +1,4 @@
-/** Wire shapes. Short keys mirror MarketIntel.Contracts to keep frames small. */
+/** Wire shapes. Short keys mirror TickVane.Contracts to keep frames small. */
 export interface CandleDto {
   s: string;
   t: string; // ISO-8601 bucket start (UTC)

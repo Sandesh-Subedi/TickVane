@@ -4,7 +4,7 @@
 variable "name" { type = string }
 variable "github_repository" {
   type        = string
-  description = "owner/repo, e.g. Sandesh-Subedi/market-intelligence-platform"
+  description = "owner/repo, e.g. Sandesh-Subedi/TickVane"
 }
 variable "github_environment" {
   type        = string

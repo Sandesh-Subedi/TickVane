@@ -69,6 +69,6 @@ The test `Crash_and_replay_produces_exactly_the_same_candles_as_an_uninterrupted
 ## 6. Observability
 
 - **Traces/metrics:** OpenTelemetry → OTLP → collector (AWS Managed Prometheus + X-Ray or Grafana).
-- **Key SLIs:** `marketintel.pipeline.latency` (stage = ingest | candle), `marketintel.ticks.late`, `marketintel.ticks.rejected`, `marketintel.kafka.produce_errors`, `marketintel.db.write.duration`, `marketintel.signalr.connections`, and consumer lag (from MSK/Burrow).
+- **Key SLIs:** `tickvane.pipeline.latency` (stage = ingest | candle), `tickvane.ticks.late`, `tickvane.ticks.rejected`, `tickvane.kafka.produce_errors`, `tickvane.db.write.duration`, `tickvane.signalr.connections`, and consumer lag (from MSK/Burrow).
 - **Logs:** structured JSON to stdout, with no secrets or tokens.
 - **Probes:** `/health/live` (process) and `/health/ready` (Kafka + DB) are separate, so a dependency blip doesn't cause restart storms.

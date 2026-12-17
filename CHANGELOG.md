@@ -1,9 +1,18 @@
-# Changelog
+# Changelog — TickVane
 
 All notable changes are recorded here, newest first. Each entry is one feature branch merged into `main`
 (merge commits carry the full notes: summary, details, how to test, risks).
 
 ## [Unreleased]
+
+### Rename: Market Intelligence Platform → TickVane (`chore/rename-tickvane`)
+- **Changed** product name, solution (`TickVane.sln`), all .NET projects/namespaces (`TickVane.*`), telemetry
+  names (`tickvane.*` metrics, `tickvane-*` service names), container images (`tickvane/*`), Kubernetes namespace,
+  Terraform resource names and Secrets Manager paths (`tickvane/<env>/*`), DB login users (`tickvane_writer`,
+  `tickvane_reader`), Cognito resource server (`tickvane-api`), web package, docs.
+- **Unchanged** wire contracts and Kafka topics (`md.trades.v1`, `md.candles.1m.v1`), DB schema `market`.
+- **Action** local databases created before this change: run `docker compose down -v` once (migration checksums changed;
+  no deployed environment existed yet).
 
 ### Feature: multi-timeframe charts (`feat/multi-timeframe`)
 - **Added** 5m, 15m, 1h and 1d candles as TimescaleDB continuous aggregates over the 1-minute table

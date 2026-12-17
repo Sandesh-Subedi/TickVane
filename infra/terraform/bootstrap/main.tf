@@ -1,5 +1,5 @@
 # One-time bootstrap per AWS account: the S3 bucket that stores Terraform state.
-# Run with local state once:  terraform init && terraform apply -var="account_alias=marketintel-prod"
+# Run with local state once:  terraform init && terraform apply -var="account_alias=tickvane-prod"
 # Terraform >= 1.10 uses S3-native locking (use_lockfile), so no DynamoDB table is needed.
 
 terraform {
@@ -16,7 +16,7 @@ variable "region" {
 
 variable "account_alias" {
   type        = string
-  description = "Short unique name used in the bucket name, e.g. marketintel-prod."
+  description = "Short unique name used in the bucket name, e.g. tickvane-prod."
 }
 
 provider "aws" {

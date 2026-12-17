@@ -26,10 +26,10 @@ spec:
             matchLabels: { app.kubernetes.io/name: aggregation }
       containers:
         - name: aggregation
-          image: marketintel/aggregation
+          image: tickvane/aggregation
           envFrom:
-            - configMapRef: { name: marketintel-common }
-            - secretRef: { name: marketintel }
+            - configMapRef: { name: tickvane-common }
+            - secretRef: { name: tickvane }
           ports: [{ name: http, containerPort: 8080 }]
           resources:
             requests: { cpu: 500m, memory: 512Mi }

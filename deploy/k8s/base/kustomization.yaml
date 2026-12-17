@@ -1,6 +1,6 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-namespace: marketintel
+namespace: tickvane
 resources:
   - namespace.yaml
   - secrets.yaml
@@ -20,15 +20,15 @@ generatorOptions:
   disableNameSuffixHash: true
 labels:
   - pairs:
-      app.kubernetes.io/part-of: marketintel
+      app.kubernetes.io/part-of: tickvane
     includeSelectors: false
 images:
-  - name: marketintel/ingestion
-    newName: ${ECR_REGISTRY}/marketintel/ingestion
+  - name: tickvane/ingestion
+    newName: ${ECR_REGISTRY}/tickvane/ingestion
     newTag: ${IMAGE_TAG}
-  - name: marketintel/aggregation
-    newName: ${ECR_REGISTRY}/marketintel/aggregation
+  - name: tickvane/aggregation
+    newName: ${ECR_REGISTRY}/tickvane/aggregation
     newTag: ${IMAGE_TAG}
-  - name: marketintel/gateway
-    newName: ${ECR_REGISTRY}/marketintel/gateway
+  - name: tickvane/gateway
+    newName: ${ECR_REGISTRY}/tickvane/gateway
     newTag: ${IMAGE_TAG}

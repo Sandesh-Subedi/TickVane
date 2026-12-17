@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Wire contracts shared by all services. Package-free: System.Text.Json source generation only. -->
+  <PropertyGroup>
+    <RootNamespace>TickVane.Contracts</RootNamespace>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\TickVane.Domain\TickVane.Domain.csproj" />
+  </ItemGroup>
+</Project>

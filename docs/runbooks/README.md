@@ -14,8 +14,8 @@ Each alert links to one of these. Keep them short, specific, and up to date afte
 Handy commands:
 
 ```bash
-aws eks update-kubeconfig --name marketintel-prod --region us-east-1
-kubectl -n marketintel get pods -o wide
-kubectl -n marketintel logs deploy/aggregation --since=15m | jq 'select(.LogLevel != "Information")'
-kubectl -n marketintel rollout undo deployment/gateway
+aws eks update-kubeconfig --name tickvane-prod --region us-east-1
+kubectl -n tickvane get pods -o wide
+kubectl -n tickvane logs deploy/aggregation --since=15m | jq 'select(.LogLevel != "Information")'
+kubectl -n tickvane rollout undo deployment/gateway
 ```

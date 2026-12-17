@@ -59,8 +59,8 @@ resource "aws_cognito_user_pool" "this" {
 
 resource "aws_cognito_resource_server" "api" {
   user_pool_id = aws_cognito_user_pool.this.id
-  identifier   = "market-intel-api"
-  name         = "Market Intelligence API"
+  identifier   = "tickvane-api"
+  name         = "TickVane API"
 
   scope {
     scope_name        = "market-data.read"

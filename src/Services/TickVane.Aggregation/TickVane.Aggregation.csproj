@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <RootNamespace>TickVane.Aggregation</RootNamespace>
+    <UserSecretsId>tickvane-aggregation</UserSecretsId>
+    <ContainerRepository>tickvane/aggregation</ContainerRepository>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="TickVane.Aggregation.Tests" />
+    <InternalsVisibleTo Include="TickVane.IntegrationTests" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Npgsql" />
+    <PackageReference Include="AspNetCore.HealthChecks.NpgSql" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\BuildingBlocks\TickVane.Infrastructure\TickVane.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

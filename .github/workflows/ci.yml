@@ -29,26 +29,26 @@ jobs:
           global-json-file: global.json
 
       - name: Restore
-        run: dotnet restore MarketIntel.sln
+        run: dotnet restore TickVane.sln
 
       - name: Build
-        run: dotnet build MarketIntel.sln -c Release --no-restore
+        run: dotnet build TickVane.sln -c Release --no-restore
 
       - name: Unit tests
         run: >
-          dotnet test MarketIntel.sln -c Release --no-build
+          dotnet test TickVane.sln -c Release --no-build
           --filter "Category!=Integration"
           --collect:"XPlat Code Coverage" --results-directory TestResults/unit
           --logger "trx;LogFileName=unit.trx"
 
       - name: Integration tests (Testcontainers)
         run: >
-          dotnet test tests/MarketIntel.IntegrationTests -c Release --no-build
+          dotnet test tests/TickVane.IntegrationTests -c Release --no-build
           --results-directory TestResults/integration --logger "trx;LogFileName=integration.trx"
 
       - name: Vulnerable / deprecated packages
         run: |
-          dotnet list MarketIntel.sln package --vulnerable --include-transitive | tee vuln.txt
+          dotnet list TickVane.sln package --vulnerable --include-transitive | tee vuln.txt
           if grep -q -E "Critical|High" vuln.txt; then echo "::error::Vulnerable packages found"; exit 1; fi
 
       - uses: actions/upload-artifact@v4
@@ -117,7 +117,7 @@ jobs:
       KAFKA_BOOTSTRAP: b-1.example:9096
       OIDC_ISSUER: https://cognito-idp.us-east-1.amazonaws.com/us-east-1_example
       OIDC_CLIENT_ID: example
-      OIDC_SCOPE: market-intel-api/market-data.read
+      OIDC_SCOPE: tickvane-api/market-data.read
       APP_ORIGIN: https://app.example.com
       API_HOST: api.example.com
       API_CERT_ARN: arn:aws:acm:us-east-1:111122223333:certificate/example
@@ -156,14 +156,14 @@ jobs:
         with:
           context: .
           build-args: SERVICE=${{ matrix.service }}
-          tags: marketintel/${{ matrix.service }}:${{ github.sha }}
+          tags: tickvane/${{ matrix.service }}:${{ github.sha }}
           load: true
           cache-from: type=gha,scope=${{ matrix.service }}
           cache-to: type=gha,mode=max,scope=${{ matrix.service }}
       - name: Scan image (fail on fixable HIGH/CRITICAL)
         uses: aquasecurity/trivy-action@0.28.0
         with:
-          image-ref: marketintel/${{ matrix.service }}:${{ github.sha }}
+          image-ref: tickvane/${{ matrix.service }}:${{ github.sha }}
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: '1'

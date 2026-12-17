@@ -33,7 +33,7 @@ Approve the run in **Actions → Deploy → Review deployments**.
 ## Rolling back
 
 - **Fast:** re-run the Deploy workflow for the previous tag (Actions → Deploy → the earlier run → *Re-run all jobs*).
-- **Emergency:** `kubectl -n marketintel rollout undo deployment/<name>`.
+- **Emergency:** `kubectl -n tickvane rollout undo deployment/<name>`.
 - **Database:** migrations are forward-only. Write a new `V<n+1>__revert_x.sql` rather than editing old ones. Keep schema changes backward compatible for one release (expand → migrate → contract).
 
 ## Turning deploys on

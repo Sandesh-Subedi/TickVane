@@ -70,7 +70,7 @@ jobs:
         run: |
           set -euo pipefail
           for svc in Ingestion Aggregation Gateway; do
-            repo="$ECR_REGISTRY/marketintel/${svc,,}"
+            repo="$ECR_REGISTRY/tickvane/${svc,,}"
             docker buildx build . \
               --platform linux/arm64 \
               --build-arg SERVICE=$svc \
@@ -122,10 +122,10 @@ jobs:
       - name: Apply prerequisites and migrate database
         run: |
           set -euo pipefail
-          kubectl -n marketintel delete job db-migrate --ignore-not-found --wait=true || true
+          kubectl -n tickvane delete job db-migrate --ignore-not-found --wait=true || true
           yq 'select(.kind != "Deployment")' rendered.yaml | kubectl apply --server-side --force-conflicts -f -
-          kubectl -n marketintel wait --for=condition=Ready externalsecret/marketintel externalsecret/db-migrate --timeout=5m
-          kubectl -n marketintel wait --for=condition=complete job/db-migrate --timeout=10m
+          kubectl -n tickvane wait --for=condition=Ready externalsecret/tickvane externalsecret/db-migrate --timeout=5m
+          kubectl -n tickvane wait --for=condition=complete job/db-migrate --timeout=10m
 
       - name: Apply workloads
         run: yq 'select(.kind == "Deployment")' rendered.yaml | kubectl apply --server-side --force-conflicts -f -
@@ -133,7 +133,7 @@ jobs:
       - name: Roll out
         run: |
           for d in ingestion aggregation gateway; do
-            kubectl -n marketintel rollout status deployment/$d --timeout=10m
+            kubectl -n tickvane rollout status deployment/$d --timeout=10m
           done
 
       - name: Smoke test
@@ -148,5 +148,5 @@ jobs:
         if: failure()
         run: |
           for d in ingestion aggregation gateway; do
-            kubectl -n marketintel rollout undo deployment/$d || true
+            kubectl -n tickvane rollout undo deployment/$d || true
           done
