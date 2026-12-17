@@ -4,7 +4,7 @@
     that Dependabot can open as PRs. Run "dotnet list package (outdated, vulnerable)" in CI.
   -->
   <ItemGroup Label="Messaging and data">
-    <PackageVersion Include="Confluent.Kafka" Version="2.10.0" />
+    <PackageVersion Include="Confluent.Kafka" Version="2.16.0" />
     <PackageVersion Include="Npgsql" Version="9.0.3" />
     <PackageVersion Include="AspNetCore.HealthChecks.NpgSql" Version="9.0.0" />
   </ItemGroup>
