@@ -47,7 +47,7 @@ resource "aws_secretsmanager_secret" "timescale" {
 }
 
 resource "aws_secretsmanager_secret_version" "timescale" {
-  secret_id     = aws_secretsmanager_secret.timescale.id
+  secret_id = aws_secretsmanager_secret.timescale.id
   secret_string = jsonencode({
     writer_connection_string = var.writer_connection_string
     reader_connection_string = var.reader_connection_string

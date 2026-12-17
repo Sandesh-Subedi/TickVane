@@ -39,9 +39,9 @@ locals {
 }
 
 resource "aws_iam_role" "deploy" {
-  name               = "${var.name}-github-deploy"
+  name = "${var.name}-github-deploy"
   assume_role_policy = jsonencode({
-    Version   = "2012-10-17"
+    Version = "2012-10-17"
     Statement = [{
       Effect    = "Allow"
       Principal = { Federated = local.provider_arn }
@@ -59,10 +59,10 @@ resource "aws_iam_role" "deploy" {
 }
 
 resource "aws_iam_role_policy" "deploy" {
-  name   = "deploy"
-  role   = aws_iam_role.deploy.id
+  name = "deploy"
+  role = aws_iam_role.deploy.id
   policy = jsonencode({
-    Version   = "2012-10-17"
+    Version = "2012-10-17"
     Statement = [
       { Effect = "Allow", Action = ["ecr:GetAuthorizationToken"], Resource = "*" },
       {

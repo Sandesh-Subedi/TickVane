@@ -161,7 +161,7 @@ resource "aws_cloudwatch_metric_alarm" "aggregation_lag" {
   threshold           = 50000
   comparison_operator = "GreaterThanThreshold"
   treat_missing_data  = "notBreaching"
-  dimensions          = {
+  dimensions = {
     "Cluster Name"   = aws_msk_cluster.this.cluster_name
     "Consumer Group" = "aggregation-1m"
     "Topic" = "md.trades.v1"

@@ -87,8 +87,6 @@ jobs:
         with:
           terraform_version: "~1.13"
       - name: Format check
-        # Advisory until the first `terraform fmt -recursive` is committed from a machine with Terraform.
-        continue-on-error: true
         run: terraform fmt -check -recursive -diff infra/terraform
       - name: Validate environments
         run: |
@@ -147,7 +145,10 @@ jobs:
     timeout-minutes: 25
     strategy:
       matrix:
-        service: [Ingestion, Aggregation, Gateway]
+        include:
+          - { service: Ingestion, image: ingestion }
+          - { service: Aggregation, image: aggregation }
+          - { service: Gateway, image: gateway }
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v4
@@ -156,14 +157,14 @@ jobs:
         with:
           context: .
           build-args: SERVICE=${{ matrix.service }}
-          tags: tickvane/${{ matrix.service }}:${{ github.sha }}
+          tags: tickvane/${{ matrix.image }}:${{ github.sha }}
           load: true
           cache-from: type=gha,scope=${{ matrix.service }}
           cache-to: type=gha,mode=max,scope=${{ matrix.service }}
       - name: Scan image (fail on fixable HIGH/CRITICAL)
         uses: aquasecurity/trivy-action@v0.36.0
         with:
-          image-ref: tickvane/${{ matrix.service }}:${{ github.sha }}
+          image-ref: tickvane/${{ matrix.image }}:${{ github.sha }}
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: '1'

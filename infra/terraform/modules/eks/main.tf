@@ -62,11 +62,11 @@ module "eks" {
 
   eks_managed_node_groups = {
     general = {
-      ami_type         = "AL2023_ARM_64_STANDARD"
-      instance_types   = var.node_instance_types
-      min_size         = var.node_min
-      max_size         = var.node_max
-      desired_size     = var.node_min
+      ami_type       = "AL2023_ARM_64_STANDARD"
+      instance_types = var.node_instance_types
+      min_size       = var.node_min
+      max_size       = var.node_max
+      desired_size   = var.node_min
       metadata_options = {
         http_tokens                 = "required" # IMDSv2 only
         http_put_response_hop_limit = 1          # pods cannot reach node credentials
@@ -77,7 +77,7 @@ module "eks" {
 
   access_entries = {
     for i, arn in var.admin_role_arns : "admin-${i}" => {
-      principal_arn       = arn
+      principal_arn = arn
       policy_associations = {
         admin = {
           policy_arn   = "arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy"
