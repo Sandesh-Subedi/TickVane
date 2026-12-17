@@ -9,7 +9,8 @@ cd "$(dirname "$0")/../.."
 say()  { printf '\033[1;36m▸ %s\033[0m\n' "$*"; }
 die()  { printf '\033[1;31m✗ %s\033[0m\n' "$*" >&2; exit 1; }
 rand() { LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c "${1:-32}"; }
-COMPOSE=(docker compose -f docker-compose.yml -f deploy/free/docker-compose.prod.yml)
+# shellcheck disable=SC2207
+COMPOSE=(docker compose $(./deploy/free/compose-files.sh))
 
 # ---------- 1. Docker ----------
 if ! command -v docker >/dev/null; then
@@ -67,7 +68,7 @@ say "Building and starting TickVane on https://$DOMAIN (first build ~10 minutes 
 "${COMPOSE[@]}" up -d --build --remove-orphans
 
 # ---------- 5. Nightly database backup (keeps 14 days) ----------
-BACKUP_LINE="17 3 * * * cd $PWD && docker compose -f docker-compose.yml -f deploy/free/docker-compose.prod.yml exec -T timescaledb pg_dumpall -U $POSTGRES_USER | gzip > \$HOME/backups/tickvane-\$(date +\\%F).sql.gz && find \$HOME/backups -name 'tickvane-*.sql.gz' -mtime +14 -delete"
+BACKUP_LINE="17 3 * * * cd $PWD && docker compose $(./deploy/free/compose-files.sh) exec -T timescaledb pg_dumpall -U $POSTGRES_USER | gzip > \$HOME/backups/tickvane-\$(date +\\%F).sql.gz && find \$HOME/backups -name 'tickvane-*.sql.gz' -mtime +14 -delete"
 mkdir -p "$HOME/backups"
 ( crontab -l 2>/dev/null | grep -v 'tickvane-' ; echo "$BACKUP_LINE" ) | crontab -
 

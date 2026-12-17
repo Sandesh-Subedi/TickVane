@@ -1,0 +1,30 @@
+# Small-server profile (1 OCPU / 6 GB Always Free A1). Applied automatically by install.sh/update.sh when the
+# server has less than 9 GB of RAM. Total limits ≈ 4.4 GB, leaving headroom for the OS and Docker.
+services:
+  kafka:
+    environment:
+      KAFKA_HEAP_OPTS: "-Xms256m -Xmx512m"
+    mem_limit: 900m
+  timescaledb:
+    command: ["postgres", "-c", "shared_buffers=256MB", "-c", "max_connections=100", "-c", "work_mem=8MB"]
+    mem_limit: 1g
+  ingestion:
+    environment:
+      DOTNET_GCHeapHardLimitPercent: "70"
+    mem_limit: 256m
+  aggregation:
+    environment:
+      DOTNET_GCHeapHardLimitPercent: "70"
+    mem_limit: 384m
+  gateway:
+    environment:
+      DOTNET_GCHeapHardLimitPercent: "70"
+    mem_limit: 512m
+  keycloak:
+    environment:
+      JAVA_OPTS_KC_HEAP: "-XX:MaxRAMPercentage=65"
+    mem_limit: 768m
+  web:
+    mem_limit: 64m
+  caddy:
+    mem_limit: 128m

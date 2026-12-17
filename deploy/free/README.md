@@ -25,7 +25,7 @@ Internet ──443──► Caddy ─┬─ /            → web (dashboard)
 
 ### 3. Create the server (10 min)
 1. Console → **Compute → Instances → Create instance**.
-2. **Image:** Canonical Ubuntu 24.04. **Shape:** Ampere → `VM.Standard.A1.Flex` → **2 OCPU, 12 GB** (stay within the Always Free limit shown in your console).
+2. **Image:** Canonical Ubuntu 24.04. **Shape:** Ampere → `VM.Standard.A1.Flex` → **2 OCPU, 12 GB** (stay within the Always Free limit shown in your console). If every availability domain says *Out of capacity*, use **1 OCPU, 6 GB**: the installer detects the smaller server and applies `docker-compose.small.yml` (≈4 GB of limits) automatically. Resize up later from the console; nothing to reinstall.
 3. **Networking:** keep "Create new VCN" and **assign a public IPv4 address**.
 4. **SSH keys:** "Generate a key pair for me" → **download the private key** (keep it safe).
 5. Create. Copy the **public IP** when it's running, then paste it into DuckDNS (step 1) and click *update ip*.
