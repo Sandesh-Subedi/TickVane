@@ -20,7 +20,7 @@ web/coverage/
 *.pfx
 *.key
 *.pem
-secrets/
+/secrets/            # local secret files only (root); never match code folders like infra/terraform/modules/secrets
 
 ## OS / editors
 .DS_Store
