@@ -15,12 +15,11 @@ COPY src/BuildingBlocks/TickVane.Domain/*.csproj src/BuildingBlocks/TickVane.Dom
 COPY src/BuildingBlocks/TickVane.Contracts/*.csproj src/BuildingBlocks/TickVane.Contracts/
 COPY src/BuildingBlocks/TickVane.Infrastructure/*.csproj src/BuildingBlocks/TickVane.Infrastructure/
 COPY src/Services/TickVane.${SERVICE}/*.csproj src/Services/TickVane.${SERVICE}/
-RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages \
-    dotnet restore src/Services/TickVane.${SERVICE}/TickVane.${SERVICE}.csproj -a $TARGETARCH
+# Packages live in this layer (not a cache mount) so a cached restore layer always has its packages.
+RUN dotnet restore src/Services/TickVane.${SERVICE}/TickVane.${SERVICE}.csproj -a $TARGETARCH
 
 COPY src/ src/
-RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages \
-    dotnet publish src/Services/TickVane.${SERVICE}/TickVane.${SERVICE}.csproj \
+RUN dotnet publish src/Services/TickVane.${SERVICE}/TickVane.${SERVICE}.csproj \
       -c Release -o /app --no-restore -a $TARGETARCH -p:UseAppHost=false
 
 # Runtime: minimal ASP.NET image, non-root user, read-only friendly, no SDK or source.
