@@ -36,6 +36,10 @@ Approve the run in **Actions → Deploy → Review deployments**.
 - **Emergency:** `kubectl -n marketintel rollout undo deployment/<name>`.
 - **Database:** migrations are forward-only. Write a new `V<n+1>__revert_x.sql` rather than editing old ones. Keep schema changes backward compatible for one release (expand → migrate → contract).
 
+## Turning deploys on
+
+The Deploy workflow is skipped until the **repository** variable `DEPLOY_ENABLED` is `true` (Settings → Secrets and variables → Actions → Variables). Set it once AWS and the environment variables below exist.
+
 ## GitHub Environment variables
 
 Set these per environment (`staging`, `production`) from the Terraform outputs:
