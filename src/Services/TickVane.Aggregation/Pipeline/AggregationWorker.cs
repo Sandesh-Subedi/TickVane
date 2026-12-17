@@ -163,7 +163,7 @@ public sealed partial class AggregationWorker(
         LogRevoked(list.Count, lost);
     }
 
-    private void DeadLetter(IProducer<string, byte[]> producer, ConsumeResult<string, byte[]> result)
+    private static void DeadLetter(IProducer<string, byte[]> producer, ConsumeResult<string, byte[]> result)
     {
         Telemetry.DeadLettered.Add(1);
         var headers = result.Message.Headers ?? [];

@@ -60,7 +60,7 @@ public class AggregationEngineTests
         return list;
     }
 
-    private static void Run(AggregationEngine engine, InMemoryCandleStore store, IReadOnlyList<Tick> ticks, int fromOffset, int toOffsetExclusive, out long committed)
+    private static void Run(AggregationEngine engine, InMemoryCandleStore store, List<Tick> ticks, int fromOffset, int toOffsetExclusive, out long committed)
     {
         committed = fromOffset;
         for (var offset = fromOffset; offset < toOffsetExclusive; offset++)

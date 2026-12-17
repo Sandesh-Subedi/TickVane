@@ -5,6 +5,15 @@ All notable changes are recorded here, newest first. Each entry is one feature b
 
 ## [Unreleased]
 
+### Auto-deploy for the free server + clean build (`feat/auto-deploy-free`)
+- **Added** `deploy-free.yml`: after CI succeeds on `main`, redeploys the free server over SSH with a pinned
+  host key, then smoke-tests `https://tickvane.duckdns.org/health/ready`. Off until `FREE_DEPLOY_ENABLED=true`.
+- **Added** `deploy/free/enable-auto-deploy.sh`: creates a dedicated SSH key restricted (forced command) to running
+  `update.sh` only, and prints the exact GitHub secrets to add.
+- **Fixed** analyzer warnings: source-generated logging in KafkaClientFactory (CA1873), static DeadLetter (CA1822),
+  concrete list in tests (CA1859).
+- **Docs** removed the GitHub token step (repository is public).
+
 ### Dashboard on GitHub Pages (`feat/github-pages`)
 - **Added** `.github/workflows/pages.yml`: builds and publishes the dashboard to
   https://sandesh-subedi.github.io/TickVane/ (free for public repos), pointing at the backend on
