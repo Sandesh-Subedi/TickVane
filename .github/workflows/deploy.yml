@@ -90,7 +90,7 @@ jobs:
           path: sbom-*.spdx.json
 
       # ---------- Web app -> S3 + CloudFront ----------
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
