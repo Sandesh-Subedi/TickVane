@@ -5,6 +5,15 @@ All notable changes are recorded here, newest first. Each entry is one feature b
 
 ## [Unreleased]
 
+### Feature: multi-timeframe charts (`feat/multi-timeframe`)
+- **Added** 5m, 15m, 1h and 1d candles as TimescaleDB continuous aggregates over the 1-minute table
+  (real-time mode, exact VWAP roll-up; daily bars follow the New York trading day, built hierarchically from 1h).
+- **Added** `interval` query parameter on `GET /api/v1/candles/{symbol}` (whitelisted relations, per-interval
+  max range and default lookback) and `GET /api/v1/intervals`.
+- **Added** timeframe selector in the dashboard; higher timeframes update live from trades and re-sync their
+  last bars from the server each minute (no client-side volume drift).
+- **Tests** interval parsing/whitelisting/range rules (.NET), higher-timeframe folding and daily-bar rules (web).
+
 ### Operations: observability, alerting, load tests, runbooks (`feat/observability`)
 - **Added** Amazon Managed Prometheus workspace, alert rules (99.9% API SLO multi-window burn rate,
   candle freshness, no-ticks during market hours, reconnect storms, late ticks, produce errors, DLQ,

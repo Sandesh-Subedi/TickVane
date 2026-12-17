@@ -36,6 +36,25 @@ describe('applyTrade', () => {
   });
 });
 
+describe('applyTrade on higher timeframes', () => {
+  it('folds trades into 5-minute buckets', () => {
+    const t0 = Date.parse('2026-01-02T15:30:00Z') / 1000;
+    const next = applyTrade(bar(t0, 10, 11, 9, 10), { s: 'AAPL', p: 12, v: 1, t: '2026-01-02T15:34:59Z' }, 300);
+    expect(next?.time).toBe(t0);
+    expect(next?.close).toBe(12);
+    const rolled = applyTrade(bar(t0, 10, 11, 9, 10), { s: 'AAPL', p: 12, v: 1, t: '2026-01-02T15:35:00Z' }, 300);
+    expect(rolled?.time).toBe(t0 + 300);
+  });
+
+  it('only updates the current daily bar and never invents a new trading day', () => {
+    const dayStart = Date.parse('2026-01-02T05:00:00Z') / 1000; // midnight New York
+    const inDay = applyTrade(bar(dayStart, 10, 11, 9, 10), { s: 'AAPL', p: 15, v: 1, t: '2026-01-02T20:00:00Z' }, 86_400);
+    expect(inDay?.high).toBe(15);
+    expect(applyTrade(bar(dayStart, 10, 11, 9, 10), { s: 'AAPL', p: 15, v: 1, t: '2026-01-03T15:00:00Z' }, 86_400)).toBeNull();
+    expect(applyTrade(undefined, { s: 'AAPL', p: 15, v: 1, t: '2026-01-03T15:00:00Z' }, 86_400)).toBeNull();
+  });
+});
+
 describe('applyCandle', () => {
   it('replaces the provisional bar for the same bucket', () => {
     const t0 = Date.parse('2026-01-02T15:30:00Z') / 1000;

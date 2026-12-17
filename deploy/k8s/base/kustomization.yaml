@@ -15,6 +15,7 @@ configMapGenerator:
     files:
       - ../../../db/migrations/V1__init_schema.sql
       - ../../../db/migrations/V2__app_users.sql
+      - ../../../db/migrations/V3__multi_timeframe_aggregates.sql
 generatorOptions:
   disableNameSuffixHash: true
 labels:

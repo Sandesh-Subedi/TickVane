@@ -34,6 +34,47 @@ public class CandleQueryValidatorTests
     }
 }
 
+public class CandleIntervalTests
+{
+    private static readonly DateTimeOffset Now = new(2026, 1, 2, 16, 0, 0, TimeSpan.Zero);
+
+    [Theory]
+    [InlineData(null, "1m", 60)]
+    [InlineData("5m", "5m", 300)]
+    [InlineData("15M", "15m", 900)]
+    [InlineData("1h", "1h", 3600)]
+    [InlineData("1d", "1d", 86400)]
+    public void Parses_supported_intervals(string? code, string expected, int seconds)
+    {
+        Assert.Null(CandleQueryValidator.Validate("AAPL", code, null, null, null, Now, out _, out var iv, out var range));
+        Assert.Equal(expected, iv.Code);
+        Assert.Equal(seconds, iv.Seconds);
+        Assert.Equal(Now - iv.DefaultLookback, range.From);
+    }
+
+    [Theory]
+    [InlineData("2m")]
+    [InlineData("market.candles_1m; DROP TABLE x")]
+    [InlineData("1w")]
+    public void Rejects_unknown_intervals_instead_of_touching_sql(string code)
+    {
+        var errors = CandleQueryValidator.Validate("AAPL", code, null, null, null, Now, out _, out _, out _);
+        Assert.NotNull(errors);
+        Assert.Contains("interval", errors!.Keys);
+    }
+
+    [Fact]
+    public void Daily_bars_allow_multi_year_ranges_but_minutes_do_not()
+    {
+        Assert.Null(CandleQueryValidator.Validate("AAPL", "1d", Now.AddYears(-10), Now, null, Now, out _, out _, out _));
+        Assert.NotNull(CandleQueryValidator.Validate("AAPL", "1m", Now.AddYears(-1), Now, null, Now, out _, out _, out _));
+    }
+
+    [Fact]
+    public void Every_interval_maps_to_a_market_schema_relation() =>
+        Assert.True(CandleInterval.All.All(i => i.Relation.StartsWith("market.candles_", StringComparison.Ordinal)));
+}
+
 public class SubscriptionRegistryTests
 {
     [Fact]
