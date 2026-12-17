@@ -20,6 +20,12 @@ public sealed class KafkaOptions
 
     public string? SaslPassword { get; set; }
 
+    /// <summary>
+    /// Explicit opt-in for plaintext Kafka in Production. Only for a single-host deployment where Kafka
+    /// is reachable solely on a private Docker network (deploy/free). Never set this with a managed cluster.
+    /// </summary>
+    public bool AllowPlaintextOnPrivateNetwork { get; set; }
+
     /// <summary>Client id prefix; the host name is appended so brokers can attribute traffic per pod.</summary>
     public string ClientId { get; set; } = "tickvane";
 

@@ -33,7 +33,7 @@ module "lb_controller_identity" {
 
   name                            = "${var.cluster_name}-aws-lbc"
   attach_aws_lb_controller_policy = true
-  associations                    = {
+  associations = {
     this = { cluster_name = var.cluster_name, namespace = "kube-system", service_account = "aws-load-balancer-controller" }
   }
   tags = var.tags
@@ -48,7 +48,7 @@ module "external_secrets_identity" {
   external_secrets_secrets_manager_arns = var.secret_arns
   external_secrets_kms_key_arns         = var.secrets_kms_key_arns
   external_secrets_create_permission    = false
-  associations                          = {
+  associations = {
     this = { cluster_name = var.cluster_name, namespace = "external-secrets", service_account = "external-secrets" }
   }
   tags = var.tags
@@ -60,7 +60,7 @@ module "otel_identity" {
 
   name                 = "${var.cluster_name}-otel"
   attach_custom_policy = true
-  policy_statements    = [{
+  policy_statements = [{
     sid       = "TracesAndMetrics"
     actions   = ["xray:PutTraceSegments", "xray:PutTelemetryRecords", "aps:RemoteWrite", "logs:PutLogEvents", "logs:CreateLogStream", "logs:CreateLogGroup"]
     resources = ["*"]
@@ -78,7 +78,7 @@ resource "helm_release" "aws_lb_controller" {
   chart      = "aws-load-balancer-controller"
   version    = "1.14.0"
   namespace  = "kube-system"
-  values     = [yamlencode({
+  values = [yamlencode({
     clusterName    = var.cluster_name
     region         = var.region
     vpcId          = var.vpc_id
@@ -95,7 +95,7 @@ resource "helm_release" "external_secrets" {
   version          = "0.19.2"
   namespace        = "external-secrets"
   create_namespace = true
-  values           = [yamlencode({
+  values = [yamlencode({
     serviceAccount = { name = "external-secrets" }
     installCRDs    = true
   })]
@@ -117,7 +117,7 @@ resource "helm_release" "kyverno" {
   version          = "3.5.2"
   namespace        = "kyverno"
   create_namespace = true
-  values           = [yamlencode({
+  values = [yamlencode({
     admissionController = { replicas = 3 }
   })]
 }
@@ -129,7 +129,7 @@ resource "helm_release" "otel_collector" {
   version          = "0.131.0"
   namespace        = "observability"
   create_namespace = true
-  values           = [templatefile("${path.module}/../../../../deploy/observability/otel-collector-values.yaml", {
+  values = [templatefile("${path.module}/../../../../deploy/observability/otel-collector-values.yaml", {
     region                      = var.region
     cluster_name                = var.cluster_name
     prometheus_remote_write_url = var.prometheus_remote_write_url

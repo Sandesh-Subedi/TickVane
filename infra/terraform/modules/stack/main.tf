@@ -139,7 +139,7 @@ module "secrets" {
   prefix                   = "tickvane/${var.env}"
   writer_connection_string = module.timescale.writer_connection_string
   reader_connection_string = module.timescale.reader_connection_string
-  flyway                   = {
+  flyway = {
     url             = module.timescale.flyway_jdbc_url
     admin_user      = module.timescale.admin_username
     admin_password  = module.timescale.admin_password

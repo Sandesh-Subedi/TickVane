@@ -1,0 +1,122 @@
+# $0 production on ONE server (Oracle Cloud Always Free ARM VM).
+# Layered on top of the root docker-compose.yml:
+#   docker compose -f docker-compose.yml -f deploy/free/docker-compose.prod.yml up -d --build   (reads ./.env)
+# deploy/free/install.sh does all of this for you.
+#
+# Only Caddy is reachable from the internet (80/443). Kafka, TimescaleDB and Keycloak's database are on the
+# private Docker network; their host ports from the dev compose file are removed with !reset.
+
+x-prod-env: &prod-env
+  ASPNETCORE_ENVIRONMENT: Production
+  Kafka__BootstrapServers: kafka:9092
+  Kafka__AllowPlaintextOnPrivateNetwork: "true"
+
+services:
+  kafka:
+    ports: !reset []
+    restart: unless-stopped
+    environment:
+      KAFKA_HEAP_OPTS: "-Xms512m -Xmx768m"
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,EXTERNAL://localhost:29092
+    volumes:
+      - kafkadata:/var/lib/kafka/data
+    mem_limit: 1536m
+
+  timescaledb:
+    ports: !reset []
+    restart: unless-stopped
+    command: ["postgres", "-c", "shared_buffers=512MB", "-c", "max_connections=200"]
+    mem_limit: 2g
+
+  ingestion:
+    environment:
+      <<: *prod-env
+    mem_limit: 384m
+
+  aggregation:
+    environment:
+      <<: *prod-env
+      ConnectionStrings__Timescale: Host=timescaledb;Database=${POSTGRES_DB};Username=tickvane_writer;Password=${WRITER_PASSWORD}
+    mem_limit: 512m
+
+  gateway:
+    ports: !reset []
+    environment:
+      <<: *prod-env
+      ConnectionStrings__TimescaleReadOnly: Host=timescaledb;Database=${POSTGRES_DB};Username=tickvane_reader;Password=${READER_PASSWORD}
+      Auth__Mode: Oidc
+      Auth__Authority: https://${DOMAIN}/auth/realms/tickvane
+      Auth__Audience: tickvane-api
+      Auth__RequiredScope: ""
+      Cors__AllowedOrigins__0: https://${DOMAIN}
+    mem_limit: 768m
+
+  web:
+    ports: !reset []
+    build:
+      context: ./web
+      args:
+        VITE_API_BASE_URL: https://${DOMAIN}
+        VITE_OIDC_AUTHORITY: https://${DOMAIN}/auth/realms/tickvane
+        VITE_OIDC_CLIENT_ID: tickvane-web
+    restart: unless-stopped
+    mem_limit: 128m
+
+  # Creates Keycloak's own database inside the same Postgres server (idempotent).
+  keycloak-db-init:
+    image: timescale/timescaledb:latest-pg17
+    depends_on:
+      timescaledb: { condition: service_healthy }
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >
+        psql -h timescaledb -U ${POSTGRES_USER} -d ${POSTGRES_DB} -tc "SELECT 1 FROM pg_database WHERE datname='keycloak'" | grep -q 1
+        || psql -h timescaledb -U ${POSTGRES_USER} -d ${POSTGRES_DB} -c "CREATE DATABASE keycloak"
+    restart: "no"
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4
+    command: ["start", "--import-realm"]
+    depends_on:
+      keycloak-db-init: { condition: service_completed_successfully }
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://timescaledb:5432/keycloak
+      KC_DB_USERNAME: ${POSTGRES_USER}
+      KC_DB_PASSWORD: ${POSTGRES_PASSWORD}
+      KC_HOSTNAME: https://${DOMAIN}/auth
+      KC_HOSTNAME_ADMIN: http://localhost:8081/auth   # admin console only via SSH tunnel
+      KC_HTTP_ENABLED: "true"
+      KC_HTTP_RELATIVE_PATH: /auth
+      KC_PROXY_HEADERS: xforwarded
+      KC_HEALTH_ENABLED: "true"
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      TICKVANE_ORIGIN: https://${DOMAIN}
+      JAVA_OPTS_KC_HEAP: "-XX:MaxRAMPercentage=70"
+    volumes:
+      - ./deploy/free/keycloak/realm-tickvane.json:/opt/keycloak/data/import/realm-tickvane.json:ro
+    ports: ["127.0.0.1:8081:8080"]   # loopback only; reach it with an SSH tunnel
+    restart: unless-stopped
+    mem_limit: 1g
+
+  caddy:
+    image: caddy:2
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      DOMAIN: ${DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL}
+    volumes:
+      - ./deploy/free/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [gateway, web, keycloak]
+    restart: unless-stopped
+    mem_limit: 256m
+
+volumes:
+  kafkadata:
+  caddy_data:
+  caddy_config:

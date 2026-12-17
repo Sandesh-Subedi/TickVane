@@ -140,7 +140,7 @@ resource "aws_cloudfront_distribution" "spa" {
 resource "aws_s3_bucket_policy" "spa" {
   bucket = aws_s3_bucket.spa.id
   policy = jsonencode({
-    Version   = "2012-10-17"
+    Version = "2012-10-17"
     Statement = [{
       Sid       = "AllowCloudFrontOAC"
       Effect    = "Allow"

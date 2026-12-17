@@ -20,24 +20,24 @@ flowchart LR
 
 ## Quick start (no API keys needed)
 
-Prerequisites: Docker Desktop.
+Prerequisites: Docker Desktop, running.
 
 ```bash
-cp .env.example .env        # defaults use the built-in synthetic feed
-docker compose up --build
+./setup.sh          # creates .env with strong random secrets, builds, starts, opens the dashboard
 ```
 
-Open **http://localhost:5173**. Candles start appearing about a minute after startup.
+That opens **http://localhost:5173**. Candles appear after about a minute (synthetic prices).
 
-To use real Alpaca data, set these values in `.env` and restart:
+For **real prices**, edit `.env`: set `INGESTION__SOURCE=Alpaca`, `ALPACA__KEYID` and `ALPACA__SECRETKEY` (from app.alpaca.markets → API Keys), then run `./setup.sh` again. Never commit `.env` or share its contents.
 
-```
-INGESTION__SOURCE=Alpaca
-ALPACA__KEYID=...
-ALPACA__SECRETKEY=...
-```
+## Hosting
 
-Never commit `.env`. It is git-ignored, and CI runs a secret scanner.
+| Option | Cost | Capacity | Guide |
+|---|---|---|---|
+| **One free server** (Oracle Cloud Always Free + Caddy HTTPS + Keycloak sign-in) | **$0** | thousands of users | [deploy/free/README.md](deploy/free/README.md) |
+| **AWS** (EKS, MSK, Timescale Cloud, Cognito, CloudFront/WAF) | paid | millions of users | [infra/terraform/README.md](infra/terraform/README.md), [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
+
+Start free; the application code is the same for both.
 
 ## Repository layout
 

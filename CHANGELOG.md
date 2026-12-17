@@ -5,6 +5,16 @@ All notable changes are recorded here, newest first. Each entry is one feature b
 
 ## [Unreleased]
 
+### Free hosting, one-command setup, CI fully green (`fix/compile`)
+- **Added** `deploy/free/`: $0 production on a single Oracle Cloud Always Free ARM server: Caddy (automatic
+  Let's Encrypt HTTPS, single origin), Keycloak (self-hosted sign-in, PKCE, audience mapper), private-network-only
+  Kafka/TimescaleDB, memory limits sized for 12 GB, nightly `pg_dumpall` backups, `install.sh` and `update.sh`.
+- **Added** `setup.sh`: one command for local development (generates secrets, starts the stack, waits for health).
+- **Changed** Gateway `Auth:RequiredScope` may be empty (Keycloak grants API access via audience);
+  Kafka `AllowPlaintextOnPrivateNetwork` explicit opt-in for single-host Production.
+- **Fixed** missing `using OpenTelemetry;` (UseOtlpExporter), lowercase image names in CI, Docker restore/publish
+  cache-mount bug (NETSDK1064), Terraform formatting (fmt check now enforced).
+
 ### Fix: CI green (`fix/ci-green`)
 - **Security** Pinned transitive `Microsoft.Bcl.Cryptography` to 10.0.16 (CVE-2026-128145, high-severity DoS)
   via central transitive pinning; NuGet audit had correctly failed restore.

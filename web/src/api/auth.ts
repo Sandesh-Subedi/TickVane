@@ -17,7 +17,7 @@ const userManager = authority
       redirect_uri: `${window.location.origin}/`,
       post_logout_redirect_uri: `${window.location.origin}/`,
       response_type: 'code',
-      scope: `openid ${(env.VITE_OIDC_SCOPE as string | undefined) ?? 'market-data.read'}`,
+      scope: ['openid', (env.VITE_OIDC_SCOPE as string | undefined) ?? 'market-data.read'].filter(Boolean).join(' '),
       automaticSilentRenew: true,
       userStore: new WebStorageStateStore({ store: new InMemoryWebStorage() }),
     })
