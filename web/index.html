@@ -4,6 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark" />
+    <!-- CSP for static hosts that cannot send headers (GitHub Pages). %VITE_CONNECT_SRC% is filled at build time. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' %VITE_CONNECT_SRC%; base-uri 'self'; form-action 'self' %VITE_CONNECT_SRC%"
+    />
     <title>TickVane</title>
   </head>
   <body>

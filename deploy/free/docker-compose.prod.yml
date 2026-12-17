@@ -49,6 +49,7 @@ services:
       Auth__Audience: tickvane-api
       Auth__RequiredScope: ""
       Cors__AllowedOrigins__0: https://${DOMAIN}
+      Cors__AllowedOrigins__1: https://sandesh-subedi.github.io   # dashboard on GitHub Pages
     mem_limit: 768m
 
   web:
@@ -59,6 +60,8 @@ services:
         VITE_API_BASE_URL: https://${DOMAIN}
         VITE_OIDC_AUTHORITY: https://${DOMAIN}/auth/realms/tickvane
         VITE_OIDC_CLIENT_ID: tickvane-web
+        VITE_OIDC_SCOPE: ""
+        VITE_CONNECT_SRC: https://${DOMAIN} wss://${DOMAIN}
     restart: unless-stopped
     mem_limit: 128m
 
@@ -95,6 +98,7 @@ services:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
       TICKVANE_ORIGIN: https://${DOMAIN}
+      PAGES_ORIGIN: https://sandesh-subedi.github.io
       JAVA_OPTS_KC_HEAP: "-XX:MaxRAMPercentage=70"
     volumes:
       - ./deploy/free/keycloak/realm-tickvane.json:/opt/keycloak/data/import/realm-tickvane.json:ro

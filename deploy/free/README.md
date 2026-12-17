@@ -1,5 +1,7 @@
 # Run TickVane for $0 (Oracle Cloud Always Free)
 
+> **Your setup:** dashboard on GitHub Pages → https://sandesh-subedi.github.io/TickVane/ · backend at **https://tickvane.duckdns.org** (DuckDNS subdomain already created; point it at the server IP in step 3). The dashboard is also served by the server itself at the DuckDNS address.
+
 Everything runs on one free ARM server: Kafka, TimescaleDB, the three .NET services, the dashboard, Keycloak (sign-in), and Caddy (automatic HTTPS). Your monthly cost is **$0**.
 
 ```
