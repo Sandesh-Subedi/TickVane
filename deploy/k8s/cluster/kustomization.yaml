@@ -1,0 +1,7 @@
+# Cluster-scoped resources (no namespace transform applied here).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - cluster-secret-store.yaml
+  - policy-verify-images.yaml
+  - policy-pod-security.yaml

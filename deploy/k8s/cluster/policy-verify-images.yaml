@@ -1,0 +1,32 @@
+# Supply chain: only images built and signed by THIS repo's deploy workflow (Sigstore keyless via GitHub
+# OIDC) may run in the marketintel namespace. Tags are rewritten to immutable digests on admission.
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: verify-marketintel-images
+  annotations:
+    policies.kyverno.io/description: Require cosign keyless signatures from the GitHub deploy workflow.
+spec:
+  validationFailureAction: Enforce
+  webhookTimeoutSeconds: 30
+  background: false
+  rules:
+    - name: verify-signature
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaces: [marketintel]
+      verifyImages:
+        - imageReferences:
+            - "*.dkr.ecr.*.amazonaws.com/marketintel/*"
+          mutateDigest: true
+          verifyDigest: true
+          required: true
+          attestors:
+            - entries:
+                - keyless:
+                    issuer: https://token.actions.githubusercontent.com
+                    subject: "https://github.com/${GITHUB_REPOSITORY}/.github/workflows/deploy.yml@*"
+                    rekor:
+                      url: https://rekor.sigstore.dev

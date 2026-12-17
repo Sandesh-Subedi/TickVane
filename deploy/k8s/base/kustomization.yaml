@@ -8,17 +8,26 @@ resources:
   - ingestion.yaml
   - aggregation.yaml
   - gateway.yaml
+  - db-migrate.yaml
+# Migration SQL lives outside this folder: build with --load-restrictor=LoadRestrictionsNone.
+configMapGenerator:
+  - name: db-migrations
+    files:
+      - ../../../db/migrations/V1__init_schema.sql
+      - ../../../db/migrations/V2__app_users.sql
+generatorOptions:
+  disableNameSuffixHash: true
 labels:
   - pairs:
       app.kubernetes.io/part-of: marketintel
     includeSelectors: false
 images:
   - name: marketintel/ingestion
-    newName: ACCOUNT.dkr.ecr.REGION.amazonaws.com/marketintel/ingestion
-    newTag: latest # CI overrides with the immutable git SHA
+    newName: ${ECR_REGISTRY}/marketintel/ingestion
+    newTag: ${IMAGE_TAG}
   - name: marketintel/aggregation
-    newName: ACCOUNT.dkr.ecr.REGION.amazonaws.com/marketintel/aggregation
-    newTag: latest
+    newName: ${ECR_REGISTRY}/marketintel/aggregation
+    newTag: ${IMAGE_TAG}
   - name: marketintel/gateway
-    newName: ACCOUNT.dkr.ecr.REGION.amazonaws.com/marketintel/gateway
-    newTag: latest
+    newName: ${ECR_REGISTRY}/marketintel/gateway
+    newTag: ${IMAGE_TAG}
