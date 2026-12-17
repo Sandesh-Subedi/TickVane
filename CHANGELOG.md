@@ -5,6 +5,15 @@ All notable changes are recorded here, newest first. Each entry is one feature b
 
 ## [Unreleased]
 
+### Operations: observability, alerting, load tests, runbooks (`feat/observability`)
+- **Added** Amazon Managed Prometheus workspace, alert rules (99.9% API SLO multi-window burn rate,
+  candle freshness, no-ticks during market hours, reconnect storms, late ticks, produce errors, DLQ,
+  slow DB writes, gateway capacity) routed through Alertmanager → SNS (optional email).
+- **Added** MSK consumer-lag CloudWatch alarm for the aggregator group.
+- **Added** OTel Collector config (tail sampling: errors + slow + 5% baseline; X-Ray traces; AMP metrics).
+- **Added** k6 load tests: REST history at 500 rps and SignalR WebSocket soak; capacity procedure.
+- **Added** runbooks: incident response, vendor outage, consumer lag, DLQ, DB failover, credential rotation.
+
 ### Fix: deploys are opt-in until AWS exists (`fix/deploy-gate`)
 - **Changed** Deploy workflow runs only when repository variable `DEPLOY_ENABLED=true`, so merges don't produce failing deploy runs before infrastructure is provisioned.
 
