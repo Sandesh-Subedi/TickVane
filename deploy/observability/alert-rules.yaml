@@ -1,17 +1,17 @@
 # Prometheus alerting rules (loaded into Amazon Managed Prometheus by Terraform).
-# Metric names are the OpenTelemetry instruments from MarketIntel.Infrastructure.Telemetry after
+# Metric names are the OpenTelemetry instruments from TickVane.Infrastructure.Telemetry after
 # Prometheus translation (dots -> underscores, unit and _total suffixes).
 groups:
   - name: slo-api-availability
     rules:
       - record: gateway:http_requests:rate5m
-        expr: sum(rate(http_server_request_duration_seconds_count{service_name="marketintel-gateway"}[5m]))
+        expr: sum(rate(http_server_request_duration_seconds_count{service_name="tickvane-gateway"}[5m]))
       - record: gateway:http_errors:rate5m
-        expr: sum(rate(http_server_request_duration_seconds_count{service_name="marketintel-gateway",http_response_status_code=~"5.."}[5m]))
+        expr: sum(rate(http_server_request_duration_seconds_count{service_name="tickvane-gateway",http_response_status_code=~"5.."}[5m]))
       - record: gateway:http_requests:rate1h
-        expr: sum(rate(http_server_request_duration_seconds_count{service_name="marketintel-gateway"}[1h]))
+        expr: sum(rate(http_server_request_duration_seconds_count{service_name="tickvane-gateway"}[1h]))
       - record: gateway:http_errors:rate1h
-        expr: sum(rate(http_server_request_duration_seconds_count{service_name="marketintel-gateway",http_response_status_code=~"5.."}[1h]))
+        expr: sum(rate(http_server_request_duration_seconds_count{service_name="tickvane-gateway",http_response_status_code=~"5.."}[1h]))
       # 99.9% SLO => 0.1% error budget. Multi-window burn rate (Google SRE workbook): page at 14.4x.
       - alert: ApiErrorBudgetFastBurn
         expr: |
@@ -28,7 +28,7 @@ groups:
     rules:
       - alert: CandleFreshnessSloBreached
         expr: |
-          histogram_quantile(0.99, sum by (le) (rate(marketintel_pipeline_latency_milliseconds_bucket{stage="candle"}[10m]))) > 4000
+          histogram_quantile(0.99, sum by (le) (rate(tickvane_pipeline_latency_milliseconds_bucket{stage="candle"}[10m]))) > 4000
         for: 10m
         labels: { severity: page }
         annotations:
@@ -38,7 +38,7 @@ groups:
       - alert: NoTicksIngested
         # US regular session only (14:30-21:00 UTC, Mon-Fri). Holidays will false-positive: silence them.
         expr: |
-          sum(rate(marketintel_ticks_ingested_total[5m])) == 0
+          sum(rate(tickvane_ticks_ingested_total[5m])) == 0
           and on() (hour() >= 15 and hour() < 21) and on() (day_of_week() >= 1 and day_of_week() <= 5)
         for: 5m
         labels: { severity: page }
@@ -47,7 +47,7 @@ groups:
           runbook: docs/runbooks/vendor-outage.md
 
       - alert: SourceReconnectStorm
-        expr: sum(increase(marketintel_source_reconnects_total[10m])) > 10
+        expr: sum(increase(tickvane_source_reconnects_total[10m])) > 10
         labels: { severity: ticket }
         annotations:
           summary: Market data source reconnected more than 10 times in 10 minutes
@@ -55,21 +55,21 @@ groups:
 
       - alert: LateTicksHigh
         expr: |
-          sum(rate(marketintel_ticks_late_total[15m])) / clamp_min(sum(rate(marketintel_ticks_ingested_total[15m])), 1) > 0.01
+          sum(rate(tickvane_ticks_late_total[15m])) / clamp_min(sum(rate(tickvane_ticks_ingested_total[15m])), 1) > 0.01
         for: 15m
         labels: { severity: ticket }
         annotations:
           summary: More than 1% of ticks arrive after their window closed (consider raising AllowedLateness)
 
       - alert: KafkaProduceErrors
-        expr: sum(increase(marketintel_kafka_produce_errors_total[5m])) > 0
+        expr: sum(increase(tickvane_kafka_produce_errors_total[5m])) > 0
         labels: { severity: page }
         annotations:
           summary: Producers are failing to write to Kafka (possible data loss upstream)
           runbook: docs/runbooks/consumer-lag.md
 
       - alert: DeadLetterGrowth
-        expr: sum(increase(marketintel_messages_dead_lettered_total[15m])) > 0
+        expr: sum(increase(tickvane_messages_dead_lettered_total[15m])) > 0
         labels: { severity: ticket }
         annotations:
           summary: Messages are being dead-lettered
@@ -77,7 +77,7 @@ groups:
 
       - alert: DbWriteSlow
         expr: |
-          histogram_quantile(0.99, sum by (le) (rate(marketintel_db_write_duration_milliseconds_bucket[10m]))) > 500
+          histogram_quantile(0.99, sum by (le) (rate(tickvane_db_write_duration_milliseconds_bucket[10m]))) > 500
         for: 10m
         labels: { severity: ticket }
         annotations:
@@ -88,7 +88,7 @@ groups:
     rules:
       - alert: GatewayConnectionsNearCapacity
         # Set per-pod capacity from load tests (loadtest/README.md); 20k is the starting assumption.
-        expr: max(marketintel_signalr_connections) > 16000
+        expr: max(tickvane_signalr_connections) > 16000
         for: 10m
         labels: { severity: ticket }
         annotations:

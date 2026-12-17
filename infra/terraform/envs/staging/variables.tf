@@ -4,7 +4,7 @@ variable "region" {
 }
 variable "github_repository" {
   type    = string
-  default = "Sandesh-Subedi/market-intelligence-platform"
+  default = "Sandesh-Subedi/TickVane"
 }
 variable "create_github_oidc_provider" {
   type        = bool

@@ -18,7 +18,7 @@ resource "aws_prometheus_workspace" "this" {
 }
 
 resource "aws_prometheus_rule_group_namespace" "alerts" {
-  name         = "marketintel"
+  name         = "tickvane"
   workspace_id = aws_prometheus_workspace.this.id
   data         = file("${path.module}/../../../../deploy/observability/alert-rules.yaml")
 }

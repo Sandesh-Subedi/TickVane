@@ -2,7 +2,7 @@
 apiVersion: kyverno.io/v1
 kind: ClusterPolicy
 metadata:
-  name: marketintel-workload-hardening
+  name: tickvane-workload-hardening
 spec:
   validationFailureAction: Enforce
   background: true
@@ -10,7 +10,7 @@ spec:
     - name: require-resource-requests-and-memory-limits
       match:
         any:
-          - resources: { kinds: [Pod], namespaces: [marketintel] }
+          - resources: { kinds: [Pod], namespaces: [tickvane] }
       validate:
         message: "Containers must set CPU/memory requests and a memory limit."
         pattern:
@@ -22,7 +22,7 @@ spec:
     - name: require-read-only-root-filesystem
       match:
         any:
-          - resources: { kinds: [Pod], namespaces: [marketintel] }
+          - resources: { kinds: [Pod], namespaces: [tickvane] }
       validate:
         message: "Containers must run with a read-only root filesystem."
         pattern:
@@ -32,7 +32,7 @@ spec:
     - name: disallow-latest-tag
       match:
         any:
-          - resources: { kinds: [Pod], namespaces: [marketintel] }
+          - resources: { kinds: [Pod], namespaces: [tickvane] }
       validate:
         message: "Images must be pinned to an immutable tag or digest, never :latest."
         pattern:

@@ -1,4 +1,4 @@
--- Market Intelligence Platform: initial schema.
+-- TickVane: initial schema.
 -- Applied by Flyway (versioned, checksummed, never edited after release; add V2__... instead).
 
 CREATE EXTENSION IF NOT EXISTS timescaledb;

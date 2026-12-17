@@ -10,7 +10,7 @@ terraform {
   # Bucket comes from infra/terraform/bootstrap. Pass it at init:
   #   terraform init -backend-config="bucket=<state_bucket>"
   backend "s3" {
-    key          = "marketintel/staging/terraform.tfstate"
+    key          = "tickvane/staging/terraform.tfstate"
     region       = "us-east-1"
     encrypt      = true
     use_lockfile = true
@@ -20,7 +20,7 @@ terraform {
 provider "aws" {
   region = var.region
   default_tags {
-    tags = { Project = "marketintel", Environment = "staging" }
+    tags = { Project = "tickvane", Environment = "staging" }
   }
 }
 

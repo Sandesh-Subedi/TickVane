@@ -12,4 +12,4 @@ Computing candles with `time_bucket` queries over raw ticks costs a lot at read 
 - Never emit partial windows. On revoke or shutdown, discard them; the next owner replays.
 
 ## Consequences
-Output is effectively-once with no distributed transactions. Ticks arriving more than about 2 s late are counted (`marketintel.ticks.late`) and dropped. If that becomes material, emit corrections (upserts are already idempotent) instead of dropping.
+Output is effectively-once with no distributed transactions. Ticks arriving more than about 2 s late are counted (`tickvane.ticks.late`) and dropped. If that becomes material, emit corrections (upserts are already idempotent) instead of dropping.

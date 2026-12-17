@@ -1,6 +1,6 @@
 # Local, production-shaped stack.   cp .env.example .env && docker compose up --build
 # Dashboard: http://localhost:5173   API: http://localhost:8080   Traces (optional): --profile observability -> http://localhost:16686
-name: marketintel
+name: tickvane
 
 x-dotnet-service: &dotnet-service
   restart: unless-stopped
@@ -87,7 +87,7 @@ services:
     build: { context: ., args: { SERVICE: Aggregation } }
     environment:
       <<: *dotnet-env
-      ConnectionStrings__Timescale: Host=timescaledb;Database=${POSTGRES_DB};Username=marketintel_writer;Password=${WRITER_PASSWORD}
+      ConnectionStrings__Timescale: Host=timescaledb;Database=${POSTGRES_DB};Username=tickvane_writer;Password=${WRITER_PASSWORD}
     depends_on:
       kafka-init: { condition: service_completed_successfully }
       db-migrate: { condition: service_completed_successfully }
@@ -97,7 +97,7 @@ services:
     build: { context: ., args: { SERVICE: Gateway } }
     environment:
       <<: *dotnet-env
-      ConnectionStrings__TimescaleReadOnly: Host=timescaledb;Database=${POSTGRES_DB};Username=marketintel_reader;Password=${READER_PASSWORD}
+      ConnectionStrings__TimescaleReadOnly: Host=timescaledb;Database=${POSTGRES_DB};Username=tickvane_reader;Password=${READER_PASSWORD}
       Cors__AllowedOrigins__0: http://localhost:5173
     ports: ["8080:8080"]
     depends_on:

@@ -27,10 +27,10 @@ spec:
             matchLabels: { app.kubernetes.io/name: gateway }
       containers:
         - name: gateway
-          image: marketintel/gateway
+          image: tickvane/gateway
           envFrom:
-            - configMapRef: { name: marketintel-common }
-            - secretRef: { name: marketintel }
+            - configMapRef: { name: tickvane-common }
+            - secretRef: { name: tickvane }
           env:
             - { name: Auth__Mode, value: Oidc }
             - { name: Auth__Authority, value: "${OIDC_ISSUER}" }

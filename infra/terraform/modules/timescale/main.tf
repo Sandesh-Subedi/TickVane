@@ -113,11 +113,11 @@ output "reader_password" {
   sensitive = true
 }
 output "writer_connection_string" {
-  value     = "Host=${local.host};Port=${local.port};Database=${local.db};Username=marketintel_writer;Password=${random_password.writer.result};SSL Mode=VerifyFull;Maximum Pool Size=20"
+  value     = "Host=${local.host};Port=${local.port};Database=${local.db};Username=tickvane_writer;Password=${random_password.writer.result};SSL Mode=VerifyFull;Maximum Pool Size=20"
   sensitive = true
 }
 output "reader_connection_string" {
-  value     = "Host=${local.host};Port=${local.port};Database=${local.db};Username=marketintel_reader;Password=${random_password.reader.result};SSL Mode=VerifyFull;Maximum Pool Size=50"
+  value     = "Host=${local.host};Port=${local.port};Database=${local.db};Username=tickvane_reader;Password=${random_password.reader.result};SSL Mode=VerifyFull;Maximum Pool Size=50"
   sensitive = true
 }
 output "flyway_jdbc_url" { value = "jdbc:postgresql://${local.host}:${local.port}/${local.db}?sslmode=verify-full" }

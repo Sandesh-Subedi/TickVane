@@ -21,10 +21,10 @@ spec:
       terminationGracePeriodSeconds: 30
       containers:
         - name: ingestion
-          image: marketintel/ingestion
+          image: tickvane/ingestion
           envFrom:
-            - configMapRef: { name: marketintel-common }
-            - secretRef: { name: marketintel }
+            - configMapRef: { name: tickvane-common }
+            - secretRef: { name: tickvane }
           env:
             - { name: Ingestion__Source, value: Alpaca }
             - { name: Alpaca__Feed, value: iex }
