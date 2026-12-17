@@ -54,7 +54,7 @@ resource "aws_sns_topic_policy" "alerts" {
 
 resource "aws_prometheus_alert_manager_definition" "this" {
   workspace_id = aws_prometheus_workspace.this.id
-  definition = <<-EOT
+  definition   = <<-EOT
     alertmanager_config: |
       route:
         receiver: sns

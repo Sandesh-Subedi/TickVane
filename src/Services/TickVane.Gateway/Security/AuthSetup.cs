@@ -23,7 +23,8 @@ public sealed class AuthOptions
     public string Audience { get; set; } = "tickvane-api";
     /// <summary>
     /// Scope the access token must carry. Cognito prefixes custom scopes with the resource server id,
-    /// e.g. "tickvane-api/market-data.read".
+    /// e.g. "tickvane-api/market-data.read". Empty = no scope check (audience + signature still enforced),
+    /// used with Keycloak where API access is granted through the audience mapper instead.
     /// </summary>
     public string RequiredScope { get; set; } = Policies.Scope;
 
@@ -131,7 +132,7 @@ public static class AuthSetup
         services.AddAuthorizationBuilder()
             .AddPolicy(Policies.MarketDataRead, p => p
                 .RequireAuthenticatedUser()
-                .RequireAssertion(ctx => HasScope(ctx.User, options.RequiredScope)))
+                .RequireAssertion(ctx => string.IsNullOrEmpty(options.RequiredScope) || HasScope(ctx.User, options.RequiredScope)))
             .SetFallbackPolicy(new Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder()
                 .RequireAuthenticatedUser().Build()); // secure by default: endpoints must opt OUT of auth
 

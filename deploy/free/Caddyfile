@@ -1,0 +1,39 @@
+# One origin for everything: no CORS headaches, one certificate (Let's Encrypt, auto-renewed, free).
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+
+	# API + real-time WebSockets
+	handle /api/* {
+		reverse_proxy gateway:8080
+	}
+	handle /hubs/* {
+		reverse_proxy gateway:8080
+	}
+
+	# Sign-in (Keycloak). The admin console is only reachable through an SSH tunnel (see README).
+	handle /auth/admin* {
+		respond "Not found" 404
+	}
+	handle /auth/* {
+		reverse_proxy keycloak:8080
+	}
+
+	# Health for uptime monitors (status only)
+	handle /health/ready {
+		reverse_proxy gateway:8080
+	}
+
+	# Dashboard (static SPA)
+	handle {
+		reverse_proxy web:8080
+	}
+}

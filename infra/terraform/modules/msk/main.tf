@@ -164,7 +164,7 @@ resource "aws_cloudwatch_metric_alarm" "aggregation_lag" {
   dimensions = {
     "Cluster Name"   = aws_msk_cluster.this.cluster_name
     "Consumer Group" = "aggregation-1m"
-    "Topic" = "md.trades.v1"
+    "Topic"          = "md.trades.v1"
   }
   alarm_actions = [var.alerts_topic_arn]
   ok_actions    = [var.alerts_topic_arn]

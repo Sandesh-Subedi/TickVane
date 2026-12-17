@@ -34,8 +34,9 @@ public static class ServiceDefaults
             .Bind(builder.Configuration.GetSection(KafkaOptions.Section))
             .ValidateDataAnnotations()
             .Validate(o => !builder.Environment.IsProduction()
+                || o.AllowPlaintextOnPrivateNetwork
                 || o.SecurityProtocol is Confluent.Kafka.SecurityProtocol.Ssl or Confluent.Kafka.SecurityProtocol.SaslSsl,
-                "Kafka must use TLS in Production.")
+                "Kafka must use TLS in Production (or explicitly set Kafka:AllowPlaintextOnPrivateNetwork for a single-host deployment).")
             .ValidateOnStart();
         builder.Services.AddSingleton<KafkaClientFactory>();
         builder.Services.AddSingleton<KafkaHealthCheck>(); // one admin client, reused by every probe
