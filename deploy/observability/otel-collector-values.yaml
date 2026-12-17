@@ -1,0 +1,71 @@
+# OpenTelemetry Collector (gateway mode) Helm values, rendered by Terraform (templatefile).
+# Services send OTLP here; the collector batches, drops health-check noise, and exports:
+#   traces  -> AWS X-Ray
+#   metrics -> Amazon Managed Prometheus (if a remote-write URL is set)
+mode: deployment
+# One replica because tail sampling needs every span of a trace in the same collector. To scale out,
+# put a load-balancing exporter tier (routing by trace id) in front; telemetry loss is non-fatal meanwhile.
+replicaCount: 1
+image:
+  repository: otel/opentelemetry-collector-contrib
+serviceAccount:
+  create: true
+  name: otel-collector
+resources:
+  requests: { cpu: 200m, memory: 256Mi }
+  limits: { memory: 1Gi }
+ports:
+  otlp: { enabled: true }
+  otlp-http: { enabled: true }
+  jaeger-compact: { enabled: false }
+  jaeger-thrift: { enabled: false }
+  jaeger-grpc: { enabled: false }
+  zipkin: { enabled: false }
+config:
+  receivers:
+    otlp:
+      protocols:
+        grpc: { endpoint: "0.0.0.0:4317" }
+        http: { endpoint: "0.0.0.0:4318" }
+  processors:
+    memory_limiter: { check_interval: 1s, limit_percentage: 80, spike_limit_percentage: 20 }
+    batch: { send_batch_size: 8192, timeout: 5s }
+    resource:
+      attributes:
+        - { key: k8s.cluster.name, value: "${cluster_name}", action: upsert }
+    filter/health:
+      error_mode: ignore
+      traces:
+        span:
+          - 'attributes["url.path"] == "/health/live"'
+          - 'attributes["url.path"] == "/health/ready"'
+    tail_sampling:
+      decision_wait: 10s
+      policies:
+        - { name: errors, type: status_code, status_code: { status_codes: [ERROR] } }
+        - { name: slow, type: latency, latency: { threshold_ms: 500 } }
+        - { name: baseline, type: probabilistic, probabilistic: { sampling_percentage: 5 } }
+  exporters:
+    awsxray: { region: "${region}" }
+    debug: { verbosity: basic }
+%{ if prometheus_remote_write_url != "" ~}
+    prometheusremotewrite:
+      endpoint: "${prometheus_remote_write_url}"
+      auth: { authenticator: sigv4auth }
+  extensions:
+    sigv4auth: { region: "${region}", service: aps }
+    health_check: {}
+%{ endif ~}
+  service:
+%{ if prometheus_remote_write_url != "" ~}
+    extensions: [health_check, sigv4auth]
+%{ endif ~}
+    pipelines:
+      traces:
+        receivers: [otlp]
+        processors: [memory_limiter, filter/health, tail_sampling, resource, batch]
+        exporters: [awsxray]
+      metrics:
+        receivers: [otlp]
+        processors: [memory_limiter, resource, batch]
+        exporters: [${prometheus_remote_write_url != "" ? "prometheusremotewrite" : "debug"}]

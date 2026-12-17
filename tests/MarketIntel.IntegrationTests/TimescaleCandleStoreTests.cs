@@ -22,7 +22,11 @@ public sealed class TimescaleFixture : IAsyncLifetime
         DataSource = NpgsqlDataSource.Create(_container.GetConnectionString());
         foreach (var file in Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "migrations"), "V*.sql").Order())
         {
-            await using var cmd = DataSource.CreateCommand(await File.ReadAllTextAsync(file));
+            // Mimic Flyway placeholder substitution.
+            var sql = (await File.ReadAllTextAsync(file))
+                .Replace("${writer_password}", "it-writer", StringComparison.Ordinal)
+                .Replace("${reader_password}", "it-reader", StringComparison.Ordinal);
+            await using var cmd = DataSource.CreateCommand(sql);
             await cmd.ExecuteNonQueryAsync();
         }
     }
