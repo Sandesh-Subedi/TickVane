@@ -49,6 +49,7 @@ Never commit `.env`. It is git-ignored, and CI runs a secret scanner.
 | `src/Services/MarketIntel.Gateway` | Authenticated REST history + SignalR real-time hub. |
 | `web/` | React + TypeScript dashboard. |
 | `db/migrations` | Flyway SQL migrations (hypertable, compression, continuous aggregates, roles). |
+| `infra/terraform` | AWS infrastructure as code: VPC, EKS, MSK, Timescale Cloud, Cognito, CloudFront/WAF, ECR, keyless CI role. |
 | `deploy/k8s` | Kustomize manifests for EKS (restricted PSS, NetworkPolicies, HPA, PDB, ALB). |
 | `tests/` | Unit, crash-recovery, security, and Testcontainers integration tests. |
 | `docs/` | Architecture, threat model, ADRs, production-readiness checklist. |

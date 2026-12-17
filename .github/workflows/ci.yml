@@ -77,6 +77,34 @@ jobs:
       - run: npm run build
       - run: npm audit --audit-level=high --omit=dev
 
+  terraform:
+    name: Terraform validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "~1.13"
+      - name: Format check
+        # Advisory until the first `terraform fmt -recursive` is committed from a machine with Terraform.
+        continue-on-error: true
+        run: terraform fmt -check -recursive -diff infra/terraform
+      - name: Validate environments
+        run: |
+          for dir in infra/terraform/bootstrap infra/terraform/envs/staging infra/terraform/envs/prod; do
+            echo "::group::$dir"
+            terraform -chdir=$dir init -backend=false -input=false
+            terraform -chdir=$dir validate
+            echo "::endgroup::"
+          done
+      - name: Security scan (Checkov)
+        uses: bridgecrewio/checkov-action@v12
+        with:
+          directory: infra/terraform
+          framework: terraform
+          soft_fail: true   # report findings in the log; tighten to hard-fail once the baseline is clean
+
   images:
     name: Container images & scan
     runs-on: ubuntu-latest

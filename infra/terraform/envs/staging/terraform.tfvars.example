@@ -1,0 +1,4 @@
+app_domain          = "staging.app.example.com"
+api_domain          = "staging.api.example.com"
+app_certificate_arn = "arn:aws:acm:us-east-1:111122223333:certificate/xxxx"
+admin_role_arns     = ["arn:aws:iam::111122223333:role/AWSReservedSSO_AdministratorAccess_xxxx"]
