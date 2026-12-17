@@ -1,0 +1,57 @@
+# Scales horizontally up to the trades topic's partition count (12): Kafka assigns each replica a
+# disjoint set of partitions/symbols. PDB keeps a quorum during node drains.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aggregation
+  labels: { app.kubernetes.io/name: aggregation }
+spec:
+  replicas: 3
+  selector:
+    matchLabels: { app.kubernetes.io/name: aggregation }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: aggregation }
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: { type: RuntimeDefault }
+      terminationGracePeriodSeconds: 45
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: { app.kubernetes.io/name: aggregation }
+      containers:
+        - name: aggregation
+          image: marketintel/aggregation
+          envFrom:
+            - configMapRef: { name: marketintel-common }
+            - secretRef: { name: marketintel }
+          ports: [{ name: http, containerPort: 8080 }]
+          resources:
+            requests: { cpu: 500m, memory: 512Mi }
+            limits: { memory: 1Gi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          livenessProbe:
+            httpGet: { path: /health/live, port: http }
+            periodSeconds: 10
+          readinessProbe:
+            httpGet: { path: /health/ready, port: http }
+            periodSeconds: 5
+          volumeMounts: [{ name: tmp, mountPath: /tmp }]
+      volumes: [{ name: tmp, emptyDir: {} }]
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: aggregation
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels: { app.kubernetes.io/name: aggregation }

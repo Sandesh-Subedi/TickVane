@@ -1,0 +1,13 @@
+**/bin
+**/obj
+**/node_modules
+**/TestResults
+.git
+.github
+.env
+.env.*
+web/dist
+docs
+tests
+deploy
+*.md

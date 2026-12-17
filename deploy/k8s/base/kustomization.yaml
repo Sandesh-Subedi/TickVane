@@ -1,0 +1,24 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: marketintel
+resources:
+  - namespace.yaml
+  - secrets.yaml
+  - network-policies.yaml
+  - ingestion.yaml
+  - aggregation.yaml
+  - gateway.yaml
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: marketintel
+    includeSelectors: false
+images:
+  - name: marketintel/ingestion
+    newName: ACCOUNT.dkr.ecr.REGION.amazonaws.com/marketintel/ingestion
+    newTag: latest # CI overrides with the immutable git SHA
+  - name: marketintel/aggregation
+    newName: ACCOUNT.dkr.ecr.REGION.amazonaws.com/marketintel/aggregation
+    newTag: latest
+  - name: marketintel/gateway
+    newName: ACCOUNT.dkr.ecr.REGION.amazonaws.com/marketintel/gateway
+    newTag: latest

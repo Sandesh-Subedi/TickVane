@@ -1,0 +1,16 @@
+Market Intelligence Platform
+Copyright (c) 2026 Sandesh Subedi
+
+This product includes third-party software:
+
+- TradingView Lightweight Charts™ — Apache License 2.0. Copyright (c) 2025 TradingView, Inc.
+  https://www.tradingview.com/  (attribution link is displayed in the application footer)
+- Microsoft ASP.NET Core / SignalR / .NET — MIT License
+- Confluent.Kafka (.NET client) and librdkafka — Apache License 2.0 / BSD 2-Clause
+- Npgsql — PostgreSQL License
+- OpenTelemetry .NET — Apache License 2.0
+- React — MIT License
+- oidc-client-ts — Apache License 2.0
+- TimescaleDB (runtime dependency, not distributed) — Timescale License / Apache 2.0 depending on features
+
+Market data is provided by third-party vendors under their own terms and is not covered by this license.

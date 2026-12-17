@@ -1,0 +1,29 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+coverage/
+*.trx
+
+## Node
+node_modules/
+web/dist/
+web/coverage/
+
+## Secrets — never commit these
+.env
+.env.*
+!.env.example
+*.pfx
+*.key
+*.pem
+secrets/
+
+## OS / editors
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json

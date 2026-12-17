@@ -1,0 +1,1 @@
+{"root":["./src/App.tsx","./src/main.tsx","./src/api/auth.ts","./src/api/client.ts","./src/components/CandleChart.tsx","./src/lib/candles.test.ts","./src/lib/candles.ts","./src/lib/types.ts","./src/realtime/marketStream.ts"],"version":"5.9.3"}

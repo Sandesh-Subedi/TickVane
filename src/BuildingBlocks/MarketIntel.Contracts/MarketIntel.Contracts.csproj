@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Wire contracts shared by all services. Package-free: System.Text.Json source generation only. -->
+  <PropertyGroup>
+    <RootNamespace>MarketIntel.Contracts</RootNamespace>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MarketIntel.Domain\MarketIntel.Domain.csproj" />
+  </ItemGroup>
+</Project>
