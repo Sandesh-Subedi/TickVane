@@ -5,6 +5,9 @@ All notable changes are recorded here, newest first. Each entry is one feature b
 
 ## [Unreleased]
 
+### Fix: deploys are opt-in until AWS exists (`fix/deploy-gate`)
+- **Changed** Deploy workflow runs only when repository variable `DEPLOY_ENABLED=true`, so merges don't produce failing deploy runs before infrastructure is provisioned.
+
 ### Delivery: CD pipeline, environment overlays, supply-chain security (`feat/cd-pipeline`)
 - **Added** `deploy.yml`: main → staging, `v*` tags → production (approval), keyless AWS via OIDC,
   arm64 images cross-compiled, cosign keyless signing + SPDX SBOM attestations, SPA to S3/CloudFront,

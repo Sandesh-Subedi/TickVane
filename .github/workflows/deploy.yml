@@ -24,6 +24,8 @@ concurrency:
 jobs:
   deploy:
     name: Deploy to ${{ github.ref_type == 'tag' && 'production' || inputs.environment || 'staging' }}
+    # Off until AWS is set up: create the repository variable DEPLOY_ENABLED=true to turn deploys on.
+    if: vars.DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     environment:
