@@ -1,0 +1,41 @@
+# Belt and braces on top of the namespace's "restricted" Pod Security Standard.
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: marketintel-workload-hardening
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: require-resource-requests-and-memory-limits
+      match:
+        any:
+          - resources: { kinds: [Pod], namespaces: [marketintel] }
+      validate:
+        message: "Containers must set CPU/memory requests and a memory limit."
+        pattern:
+          spec:
+            containers:
+              - resources:
+                  requests: { cpu: "?*", memory: "?*" }
+                  limits: { memory: "?*" }
+    - name: require-read-only-root-filesystem
+      match:
+        any:
+          - resources: { kinds: [Pod], namespaces: [marketintel] }
+      validate:
+        message: "Containers must run with a read-only root filesystem."
+        pattern:
+          spec:
+            containers:
+              - securityContext: { readOnlyRootFilesystem: true }
+    - name: disallow-latest-tag
+      match:
+        any:
+          - resources: { kinds: [Pod], namespaces: [marketintel] }
+      validate:
+        message: "Images must be pinned to an immutable tag or digest, never :latest."
+        pattern:
+          spec:
+            containers:
+              - image: "!*:latest"

@@ -2,8 +2,11 @@
 # One Dockerfile for all .NET services:  docker build --build-arg SERVICE=Gateway -t marketintel/gateway .
 ARG DOTNET_VERSION=10.0
 
-FROM mcr.microsoft.com/dotnet/sdk:${DOTNET_VERSION} AS build
+# The SDK stage runs on the build machine's native arch and cross-compiles for the target, so arm64
+# (Graviton) images build fast on x64 CI runners without QEMU emulation.
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:${DOTNET_VERSION} AS build
 ARG SERVICE
+ARG TARGETARCH
 WORKDIR /src
 
 # Restore first, using only project files, so the layer is cached until dependencies change.
@@ -13,12 +16,12 @@ COPY src/BuildingBlocks/MarketIntel.Contracts/*.csproj src/BuildingBlocks/Market
 COPY src/BuildingBlocks/MarketIntel.Infrastructure/*.csproj src/BuildingBlocks/MarketIntel.Infrastructure/
 COPY src/Services/MarketIntel.${SERVICE}/*.csproj src/Services/MarketIntel.${SERVICE}/
 RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages \
-    dotnet restore src/Services/MarketIntel.${SERVICE}/MarketIntel.${SERVICE}.csproj
+    dotnet restore src/Services/MarketIntel.${SERVICE}/MarketIntel.${SERVICE}.csproj -a $TARGETARCH
 
 COPY src/ src/
 RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages \
     dotnet publish src/Services/MarketIntel.${SERVICE}/MarketIntel.${SERVICE}.csproj \
-      -c Release -o /app --no-restore -p:UseAppHost=false
+      -c Release -o /app --no-restore -a $TARGETARCH -p:UseAppHost=false
 
 # Runtime: minimal ASP.NET image, non-root user, read-only friendly, no SDK or source.
 # (Ubuntu "noble" rather than chiseled because librdkafka needs a few system libraries.)

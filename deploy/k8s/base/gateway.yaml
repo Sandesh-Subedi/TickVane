@@ -33,10 +33,10 @@ spec:
             - secretRef: { name: marketintel }
           env:
             - { name: Auth__Mode, value: Oidc }
-            - { name: Auth__Authority, value: "https://cognito-idp.REGION.amazonaws.com/USER_POOL_ID" }
-            - { name: Auth__ValidClientIds__0, value: "COGNITO_APP_CLIENT_ID" }
-            - { name: Auth__RequiredScope, value: "market-intel-api/market-data.read" }
-            - { name: Cors__AllowedOrigins__0, value: "https://app.example.com" }
+            - { name: Auth__Authority, value: "${OIDC_ISSUER}" }
+            - { name: Auth__ValidClientIds__0, value: "${OIDC_CLIENT_ID}" }
+            - { name: Auth__RequiredScope, value: "${OIDC_SCOPE}" }
+            - { name: Cors__AllowedOrigins__0, value: "${APP_ORIGIN}" }
           ports: [{ name: http, containerPort: 8080 }]
           resources:
             requests: { cpu: 500m, memory: 512Mi }
@@ -101,14 +101,14 @@ metadata:
     alb.ingress.kubernetes.io/target-type: ip
     alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS":443}]'
     alb.ingress.kubernetes.io/ssl-policy: ELBSecurityPolicy-TLS13-1-2-2021-06
-    alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:REGION:ACCOUNT:certificate/CERT_ID
-    alb.ingress.kubernetes.io/wafv2-acl-arn: arn:aws:wafv2:REGION:ACCOUNT:regional/webacl/marketintel/ID
+    alb.ingress.kubernetes.io/certificate-arn: ${API_CERT_ARN}
+    alb.ingress.kubernetes.io/wafv2-acl-arn: ${API_WAF_ARN}
     alb.ingress.kubernetes.io/load-balancer-attributes: idle_timeout.timeout_seconds=300,routing.http.drop_invalid_header_fields.enabled=true
     alb.ingress.kubernetes.io/healthcheck-path: /health/ready
 spec:
   ingressClassName: alb
   rules:
-    - host: api.example.com
+    - host: ${API_HOST}
       http:
         paths:
           - path: /

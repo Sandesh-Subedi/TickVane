@@ -105,6 +105,41 @@ jobs:
           framework: terraform
           soft_fail: true   # report findings in the log; tighten to hard-fail once the baseline is clean
 
+  manifests:
+    name: Kubernetes manifests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ENV: ci
+      AWS_REGION: us-east-1
+      ECR_REGISTRY: 111122223333.dkr.ecr.us-east-1.amazonaws.com
+      IMAGE_TAG: ${{ github.sha }}
+      KAFKA_BOOTSTRAP: b-1.example:9096
+      OIDC_ISSUER: https://cognito-idp.us-east-1.amazonaws.com/us-east-1_example
+      OIDC_CLIENT_ID: example
+      OIDC_SCOPE: market-intel-api/market-data.read
+      APP_ORIGIN: https://app.example.com
+      API_HOST: api.example.com
+      API_CERT_ARN: arn:aws:acm:us-east-1:111122223333:certificate/example
+      API_WAF_ARN: arn:aws:wafv2:us-east-1:111122223333:regional/webacl/example/1
+      GITHUB_REPOSITORY: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-kubectl@v4
+      - name: Install kubeconform
+        run: |
+          curl -sSL https://github.com/yannh/kubeconform/releases/latest/download/kubeconform-linux-amd64.tar.gz | tar xz
+          sudo mv kubeconform /usr/local/bin/
+      - name: Render and validate overlays
+        run: |
+          for overlay in staging production; do
+            bash deploy/render.sh $overlay > $overlay.yaml
+            kubeconform -strict -summary \
+              -schema-location default \
+              -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
+              $overlay.yaml
+          done
+
   images:
     name: Container images & scan
     runs-on: ubuntu-latest

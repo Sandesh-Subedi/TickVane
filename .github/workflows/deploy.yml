@@ -1,0 +1,150 @@
+name: Deploy
+
+# main  -> staging (automatic)
+# v*    -> production (requires approval on the "production" GitHub Environment)
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target environment
+        type: choice
+        options: [staging, production]
+        default: staging
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.ref_type == 'tag' && 'production' || inputs.environment || 'staging' }}
+  cancel-in-progress: false # never cancel a deploy half-way
+
+jobs:
+  deploy:
+    name: Deploy to ${{ github.ref_type == 'tag' && 'production' || inputs.environment || 'staging' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment:
+      name: ${{ github.ref_type == 'tag' && 'production' || inputs.environment || 'staging' }}
+      url: ${{ vars.APP_ORIGIN }}
+    permissions:
+      contents: read
+      id-token: write # AWS OIDC and Sigstore keyless signing
+      packages: read
+    env:
+      ENV: ${{ github.ref_type == 'tag' && 'prod' || (inputs.environment == 'production' && 'prod') || 'staging' }}
+      OVERLAY: ${{ github.ref_type == 'tag' && 'production' || inputs.environment || 'staging' }}
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      ECR_REGISTRY: ${{ vars.ECR_REGISTRY }}
+      IMAGE_TAG: ${{ github.sha }}
+      KAFKA_BOOTSTRAP: ${{ vars.KAFKA_BOOTSTRAP }}
+      OIDC_ISSUER: ${{ vars.OIDC_ISSUER }}
+      OIDC_CLIENT_ID: ${{ vars.OIDC_CLIENT_ID }}
+      OIDC_SCOPE: ${{ vars.OIDC_SCOPE }}
+      APP_ORIGIN: ${{ vars.APP_ORIGIN }}
+      API_HOST: ${{ vars.API_HOST }}
+      API_CERT_ARN: ${{ vars.API_CERT_ARN }}
+      API_WAF_ARN: ${{ vars.API_WAF_ARN }}
+      GITHUB_REPOSITORY: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: AWS credentials (OIDC, no stored keys)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-session-name: gha-${{ github.run_id }}
+
+      - uses: aws-actions/amazon-ecr-login@v2
+      - uses: docker/setup-buildx-action@v3
+      - uses: sigstore/cosign-installer@v3
+      - uses: anchore/sbom-action/download-syft@v0
+
+      # ---------- Build, sign and attest images (arm64 for Graviton) ----------
+      - name: Build, push, sign
+        run: |
+          set -euo pipefail
+          for svc in Ingestion Aggregation Gateway; do
+            repo="$ECR_REGISTRY/marketintel/${svc,,}"
+            docker buildx build . \
+              --platform linux/arm64 \
+              --build-arg SERVICE=$svc \
+              --tag "$repo:$IMAGE_TAG" \
+              --provenance=mode=max --sbom=true \
+              --cache-from type=gha,scope=$svc --cache-to type=gha,mode=max,scope=$svc \
+              --push
+            digest=$(docker buildx imagetools inspect "$repo:$IMAGE_TAG" --format '{{json .Manifest.Digest}}' | tr -d '"')
+            cosign sign --yes "$repo@$digest"
+            syft "$repo@$digest" -o spdx-json > "sbom-${svc,,}.spdx.json"
+            cosign attest --yes --type spdxjson --predicate "sbom-${svc,,}.spdx.json" "$repo@$digest"
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom-${{ env.ENV }}-${{ github.sha }}
+          path: sbom-*.spdx.json
+
+      # ---------- Web app -> S3 + CloudFront ----------
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Build and publish web app
+        working-directory: web
+        env:
+          VITE_API_BASE_URL: https://${{ vars.API_HOST }}
+          VITE_OIDC_AUTHORITY: ${{ vars.OIDC_ISSUER }}
+          VITE_OIDC_CLIENT_ID: ${{ vars.OIDC_CLIENT_ID }}
+          VITE_OIDC_SCOPE: ${{ vars.OIDC_SCOPE }}
+        run: |
+          npm ci
+          npm run build
+          # Hashed assets are immutable; index.html must always revalidate.
+          aws s3 sync dist/assets "s3://${{ vars.SPA_BUCKET }}/assets" --cache-control "public,max-age=31536000,immutable"
+          aws s3 sync dist "s3://${{ vars.SPA_BUCKET }}" --exclude "assets/*" --cache-control "no-cache" --delete
+          aws cloudfront create-invalidation --distribution-id "${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}" --paths /index.html /
+
+      # ---------- Kubernetes ----------
+      - uses: azure/setup-kubectl@v4
+      - name: Render manifests
+        run: |
+          aws eks update-kubeconfig --name "${{ vars.EKS_CLUSTER }}" --region "$AWS_REGION"
+          bash deploy/render.sh "$OVERLAY" > rendered.yaml
+
+      # Phase 1: everything except Deployments (namespace, policies, secrets, migration job).
+      # Phase 2: Deployments, only after the schema migration has succeeded.
+      - name: Apply prerequisites and migrate database
+        run: |
+          set -euo pipefail
+          kubectl -n marketintel delete job db-migrate --ignore-not-found --wait=true || true
+          yq 'select(.kind != "Deployment")' rendered.yaml | kubectl apply --server-side --force-conflicts -f -
+          kubectl -n marketintel wait --for=condition=Ready externalsecret/marketintel externalsecret/db-migrate --timeout=5m
+          kubectl -n marketintel wait --for=condition=complete job/db-migrate --timeout=10m
+
+      - name: Apply workloads
+        run: yq 'select(.kind == "Deployment")' rendered.yaml | kubectl apply --server-side --force-conflicts -f -
+
+      - name: Roll out
+        run: |
+          for d in ingestion aggregation gateway; do
+            kubectl -n marketintel rollout status deployment/$d --timeout=10m
+          done
+
+      - name: Smoke test
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS "https://$API_HOST/health/ready" >/dev/null; then echo "healthy"; exit 0; fi
+            sleep 10
+          done
+          echo "::error::Gateway did not become ready"; exit 1
+
+      - name: Roll back on failure
+        if: failure()
+        run: |
+          for d in ingestion aggregation gateway; do
+            kubectl -n marketintel rollout undo deployment/$d || true
+          done

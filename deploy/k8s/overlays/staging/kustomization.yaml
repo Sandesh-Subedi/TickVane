@@ -1,0 +1,17 @@
+# Staging: same topology as production at lower scale; real Alpaca IEX feed.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+  - ../../cluster
+patches:
+  - target: { kind: Deployment, name: gateway }
+    patch: |-
+      - { op: replace, path: /spec/replicas, value: 2 }
+  - target: { kind: HorizontalPodAutoscaler, name: gateway }
+    patch: |-
+      - { op: replace, path: /spec/minReplicas, value: 2 }
+      - { op: replace, path: /spec/maxReplicas, value: 6 }
+  - target: { kind: Deployment, name: aggregation }
+    patch: |-
+      - { op: replace, path: /spec/replicas, value: 2 }

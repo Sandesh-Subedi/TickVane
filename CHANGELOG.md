@@ -5,6 +5,15 @@ All notable changes are recorded here, newest first. Each entry is one feature b
 
 ## [Unreleased]
 
+### Delivery: CD pipeline, environment overlays, supply-chain security (`feat/cd-pipeline`)
+- **Added** `deploy.yml`: main → staging, `v*` tags → production (approval), keyless AWS via OIDC,
+  arm64 images cross-compiled, cosign keyless signing + SPDX SBOM attestations, SPA to S3/CloudFront,
+  two-phase rollout gated on the Flyway migration Job, smoke test, automatic rollback.
+- **Added** Kustomize `staging`/`production` overlays, `deploy/render.sh`, External Secrets store,
+  Kyverno policies (signed images only, digests, limits, read-only root FS, no `:latest`).
+- **CI** renders both overlays and validates them with kubeconform (incl. CRD schemas).
+- **Docs** `docs/DEPLOYMENT.md` (flow, releases, rollback, required environment variables).
+
 ### Infrastructure: AWS foundation in Terraform (`feat/aws-infrastructure`)
 - **Added** Terraform modules for VPC, EKS (Graviton, Pod Identity), MSK (TLS/SCRAM/KMS, RF=3, min ISR=2),
   Timescale Cloud + VPC peering, Cognito (PKCE SPA client + API scope), CloudFront/S3/WAF edge, immutable ECR,
