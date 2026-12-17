@@ -44,9 +44,17 @@ git clone https://github.com/Sandesh-Subedi/TickVane.git && cd TickVane
 exit                          # log out, ssh back in, then:
 cd TickVane && ./deploy/free/install.sh
 ```
-It asks for your domain, an email, and optionally your Alpaca key and secret (typed hidden, stored only in `.env` on the server). Then open **https://tickvane.duckdns.org**, click *Register*, and you're in.
+It asks for your domain, an email, and optionally your Alpaca key and secret (typed hidden, stored only in `.env` on the server). Then open **https://sandesh-subedi.github.io/TickVane/** (or https://tickvane.duckdns.org), click *Register*, and you're in.
 
-> The repo is private, so `git clone` asks you to sign in. Use a GitHub **fine-grained personal access token** with read-only *Contents* access to this repo as the password.
+### 5. Turn on auto-deploy (2 min, optional but recommended)
+On the server:
+```bash
+cd ~/TickVane && ./deploy/free/enable-auto-deploy.sh
+```
+Copy the printed values into GitHub → Settings → Secrets and variables → Actions (3 secrets + the
+`FREE_DEPLOY_ENABLED=true` variable). From then on, every merge to `main` that passes CI redeploys the
+server automatically ("Deploy (free server)" workflow). The key it creates can **only** run the update
+script on your server: no shell, no tunnels.
 
 ## Day-2 operations
 

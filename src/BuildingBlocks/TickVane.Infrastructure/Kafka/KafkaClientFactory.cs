@@ -8,7 +8,7 @@ namespace TickVane.Infrastructure.Kafka;
 /// Builds Kafka clients with production-safe defaults so no service can accidentally ship with
 /// at-most-once or non-idempotent settings.
 /// </summary>
-public sealed class KafkaClientFactory(IOptions<KafkaOptions> options, ILogger<KafkaClientFactory> logger)
+public sealed partial class KafkaClientFactory(IOptions<KafkaOptions> options, ILogger<KafkaClientFactory> logger)
 {
     private readonly KafkaOptions _options = options.Value;
 
@@ -32,7 +32,7 @@ public sealed class KafkaClientFactory(IOptions<KafkaOptions> options, ILogger<K
 
         return new ProducerBuilder<string, byte[]>(config)
             .SetErrorHandler((_, e) => LogClientError(e))
-            .SetLogHandler((_, m) => logger.LogDebug("librdkafka {Facility}: {Message}", m.Facility, m.Message))
+            .SetLogHandler((_, m) => LogLibrdkafka(m.Facility, m.Message))
             .Build();
     }
 
@@ -58,18 +58,27 @@ public sealed class KafkaClientFactory(IOptions<KafkaOptions> options, ILogger<K
 
         return new ConsumerBuilder<string, byte[]>(config)
             .SetErrorHandler((_, e) => LogClientError(e))
-            .SetLogHandler((_, m) => logger.LogDebug("librdkafka {Facility}: {Message}", m.Facility, m.Message));
+            .SetLogHandler((_, m) => LogLibrdkafka(m.Facility, m.Message));
     }
 
     private void LogClientError(Error e)
     {
         if (e.IsFatal)
         {
-            logger.LogCritical("Fatal Kafka error {Code}: {Reason}", e.Code, e.Reason);
+            LogFatalError(e.Code, e.Reason);
         }
         else
         {
-            logger.LogWarning("Kafka error {Code}: {Reason}", e.Code, e.Reason);
+            LogError(e.Code, e.Reason);
         }
     }
+
+    [LoggerMessage(Level = LogLevel.Debug, Message = "librdkafka {Facility}: {Message}")]
+    private partial void LogLibrdkafka(string facility, string message);
+
+    [LoggerMessage(Level = LogLevel.Critical, Message = "Fatal Kafka error {Code}: {Reason}")]
+    private partial void LogFatalError(ErrorCode code, string reason);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Kafka error {Code}: {Reason}")]
+    private partial void LogError(ErrorCode code, string reason);
 }

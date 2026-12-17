@@ -1,0 +1,56 @@
+name: Deploy (free server)
+
+# After CI passes on main, redeploys the Oracle Always Free server over SSH.
+# The SSH key is restricted on the server to running deploy/free/update.sh only
+# (see deploy/free/enable-auto-deploy.sh). Disabled until FREE_DEPLOY_ENABLED=true.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-free
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >-
+      vars.FREE_DEPLOY_ENABLED == 'true' &&
+      (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: free-server
+      url: https://tickvane.duckdns.org
+    steps:
+      - name: Configure SSH (pinned host key)
+        env:
+          SSH_KEY: ${{ secrets.FREE_SERVER_SSH_KEY }}
+          HOST_KEY: ${{ secrets.FREE_SERVER_HOST_KEY }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$HOST_KEY" > ~/.ssh/known_hosts && chmod 600 ~/.ssh/known_hosts
+
+      - name: Redeploy
+        env:
+          HOST: ${{ secrets.FREE_SERVER_HOST }}
+        # The server ignores the command we send and runs only update.sh (forced command).
+        run: ssh -i ~/.ssh/deploy -o StrictHostKeyChecking=yes -o BatchMode=yes "ubuntu@$HOST" deploy
+
+      - name: Smoke test
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS https://tickvane.duckdns.org/health/ready >/dev/null; then echo "healthy"; exit 0; fi
+            sleep 10
+          done
+          echo "::error::Server did not become ready after deploy"; exit 1
+
+      - name: Clean up key
+        if: always()
+        run: rm -f ~/.ssh/deploy
