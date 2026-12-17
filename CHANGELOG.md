@@ -5,6 +5,11 @@ All notable changes are recorded here, newest first. Each entry is one feature b
 
 ## [Unreleased]
 
+### Small-server mode (`fix/small-server`)
+- **Added** `deploy/free/docker-compose.small.yml` (≈4 GB total memory limits) and `compose-files.sh`, which applies
+  it automatically on servers with < 9 GB RAM, so the stack runs on a 1 OCPU / 6 GB Always Free instance when
+  Oracle has no 2 OCPU / 12 GB capacity. `install.sh`, `update.sh` and the backup cron use it.
+
 ### Auto-deploy for the free server + clean build (`feat/auto-deploy-free`)
 - **Added** `deploy-free.yml`: after CI succeeds on `main`, redeploys the free server over SSH with a pinned
   host key, then smoke-tests `https://tickvane.duckdns.org/health/ready`. Off until `FREE_DEPLOY_ENABLED=true`.

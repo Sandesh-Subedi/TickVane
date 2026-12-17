@@ -4,6 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 git pull --ff-only
-docker compose -f docker-compose.yml -f deploy/free/docker-compose.prod.yml up -d --build --remove-orphans
+# shellcheck disable=SC2046
+docker compose $(./deploy/free/compose-files.sh) up -d --build --remove-orphans
 docker image prune -f >/dev/null
 echo "Updated to $(git rev-parse --short HEAD)"
