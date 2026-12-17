@@ -51,7 +51,7 @@ jobs:
       API_WAF_ARN: ${{ vars.API_WAF_ARN }}
       GITHUB_REPOSITORY: ${{ github.repository }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: AWS credentials (OIDC, no stored keys)
         uses: aws-actions/configure-aws-credentials@v4
