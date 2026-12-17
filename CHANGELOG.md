@@ -5,6 +5,13 @@ All notable changes are recorded here, newest first. Each entry is one feature b
 
 ## [Unreleased]
 
+### Fix: CI green (`fix/ci-green`)
+- **Security** Pinned transitive `Microsoft.Bcl.Cryptography` to 10.0.16 (CVE-2026-128145, high-severity DoS)
+  via central transitive pinning; NuGet audit had correctly failed restore.
+- **Fixed** `infra/terraform/modules/secrets` was never committed: the root `.gitignore` rule `secrets/` matched it.
+  The rule is now anchored to the repository root.
+- **Removed** unused package versions (Microsoft.Extensions.Hosting, Http.Resilience).
+
 ### Dependencies (Dependabot PRs #1–#7, #9 and follow-ups)
 - GitHub Actions: setup-node 7, upload-artifact 7, trivy-action 0.36, setup-buildx 4, gitleaks 3.
 - Web: TypeScript 7 (native compiler; verified typecheck/tests/build), @types/node 26, SignalR 11 (#8).
